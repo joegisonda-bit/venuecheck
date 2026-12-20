@@ -259,6 +259,25 @@ footer{background:#2b1a17;color:#f7ece6}
 footer a{color:var(--sun)}
 .seg{display:flex;gap:4px;background:#f3ebe4;border-radius:999px;padding:4px;margin:6px 0 14px}.seg button{flex:1;background:none;color:#5b463f;box-shadow:none;border-radius:999px;padding:7px 10px;font-weight:600}.seg button[aria-pressed=true]{background:#fff;color:#2e211d;box-shadow:0 1px 3px #0002}
 .auth{max-width:420px}
+.fitLink{display:inline-block;margin-top:14px;color:#2b1a17;text-decoration:none;background:rgb(255 255 255/.85);padding:10px 16px;border-radius:999px;font-size:15px}
+.fitLink:hover{background:#fff}
+.mtGrid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+@media(max-width:900px){.mtGrid{grid-template-columns:1fr}}
+.mtGo{display:none}@media(max-width:900px){.mtGo{display:flex;width:100%;justify-content:center;margin-top:12px;min-height:50px}}
+.mtForm h3{font-size:17px;margin:18px 0 10px}.mtForm h3:first-child{margin-top:0}
+.pri{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.pri>span{font-weight:600;font-size:14px}
+.seg3{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:3px}
+.seg3 button{background:none;color:var(--muted);min-height:36px;padding:0 4px;border-radius:9px;font-size:14px;justify-content:center;border:0}
+.seg3 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mtSum{margin:0 0 12px;font-size:17px}
+.mt{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:14px}
+.mtTop{display:flex;gap:14px;align-items:center}.mtTop h3{margin:0}
+.mtN{flex:none;width:36px;height:36px;border-radius:50%;background:var(--tealbg);color:var(--teal);display:grid;place-items:center;font:800 16px Outfit,sans-serif}
+.mtP{text-align:right;line-height:1.1}.mtP b{display:block;font:800 26px Outfit,sans-serif;color:var(--teal)}
+.why{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:4px}
+.why li{padding-left:24px;position:relative;font-size:15px}.why li:before{content:"✓";position:absolute;left:2px;color:var(--teal);font-weight:800}
+.why li.wn:before{content:"!";color:var(--amber);left:7px}
+.mtB{display:flex;flex-wrap:wrap;gap:8px}.mtB .btn{min-height:40px;font-size:15px;padding:0 14px}
 .aHead{text-align:center;margin:6px 0 4px}.aHead svg{display:block;margin:0 auto 6px}.aHead h3{margin-bottom:4px}
 .aTabs{margin:12px 0 18px}
 #aForm label{margin-bottom:14px}
@@ -284,7 +303,7 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
  <div class="bar">
   <a class="logo" href="#homes"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 14 15 4l11 10v12H4z" fill="#f2694b"/><path d="M15 25c-4-3-6.5-5-6.5-7.6a3.3 3.3 0 0 1 6.5-1 3.3 3.3 0 0 1 6.5 1C21.5 20 19 22 15 25z" fill="#fff"/></svg>Hearth</a>
   <nav class="scroll" aria-label="Sections">
-   <a href="#homes">Homes</a><a href="#history">Rent history</a><a href="#safety">Safety</a><a href="#commute">Commute</a><a href="#nearby">Things to do</a><a href="#neighbors">Neighbors</a><a href="#trust">Trust</a>
+   <a href="#homes">Homes</a><a href="#match">Where to live</a><a href="#history">Rent history</a><a href="#safety">Safety</a><a href="#commute">Commute</a><a href="#nearby">Things to do</a><a href="#neighbors">Neighbors</a><a href="#trust">Trust</a>
   </nav>
   <a class="btn ghost" id="inboxBtn" href="#inbox" hidden>Inbox <span class="badge" id="inboxN" hidden></span></a><button type="button" class="ghost" id="authBtn" hidden>Sign in</button><a class="btn" href="#list">List your building</a>
  </div>
@@ -305,6 +324,7 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
     <label>Max rent<input id="fMax" type="number" inputmode="numeric" min="0" step="50" placeholder="No limit"></label>
     <button class="go" id="goSearch" type="button">Show homes</button>
    </div>
+   <a class="fitLink" href="#match">Not sure where to look? <b>Find the neighborhoods that fit you →</b></a>
   </div>
  </section>
  <section class="band"><div class="wrap">
@@ -350,6 +370,33 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
 </div></div>
 
 <!-- HISTORY -->
+<div class="view band" id="v-match" hidden><div class="wrap">
+ <h2>Find the neighborhood that fits you</h2>
+ <p class="muted" style="max-width:66ch">Tell us your budget, your commute and what matters to you. We rank every New York neighborhood by how well they fit, using typical rents, real transit times and live NYPD data.</p>
+ <div class="mtGrid">
+  <form class="panel mtForm" onsubmit="return false">
+   <h3>Your budget</h3>
+   <div class="fg"><label>Max monthly rent<input id="mtMax" type="number" inputmode="numeric" min="0" step="100" placeholder="No limit"></label><label>Bedrooms<select id="mtBeds"><option value="0">Studio</option><option value="1">1 bedroom</option><option value="2">2 bedrooms</option><option value="3">3+ bedrooms</option></select></label></div>
+   <h3>Your commute</h3>
+   <label>I commute to<select id="mtPlace"></select></label>
+   <label style="margin-top:10px">Longest trip I'll take<select id="mtMins"><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="75">1 hour 15 minutes</option></select></label>
+   <h3>What matters to you</h3>
+   <div id="mtPri"></div>
+   <h3>Boroughs</h3>
+   <p class="small muted" style="margin:-4px 0 8px">Leave all off to search the whole city.</p>
+   <div class="chips" id="mtBoros"></div>
+   <button type="button" class="ghost" id="mtReset" style="margin-top:4px">Start over</button>
+   <button type="button" class="mtGo" id="mtGo">Show my matches</button>
+  </form>
+  <div>
+   <p id="mtSum" class="mtSum" aria-live="polite"></p>
+   <div id="mtList"></div>
+   <div class="btns" style="justify-content:center"><button type="button" class="ghost" id="mtMore" hidden>Show more neighborhoods</button></div>
+   <p class="note">Rents are typical asking rents for the neighborhood, not a specific apartment. Commute times are rush-hour estimates by transit. Food, nightlife, parks and quiet are Hearth's own guide ratings. Safety compares NYPD complaints near each neighborhood's center this year.</p>
+  </div>
+ </div>
+</div></div>
+
 <div class="view band" id="v-history" hidden><div class="wrap">
  <h2>What people actually paid nearby</h2>
  <p class="muted" style="max-width:62ch">Recently rented and sold homes, so you know a fair price before you tour. A listing far below these numbers is the most common sign of a bait listing.</p>
@@ -1052,7 +1099,7 @@ async function loadSafety(){if(safState!=='idle')return;safState='loading';
 let safBusy=0,safT=null;
 function safQueue(){if(safState!=='ok')return;const sb=H[sHood]?.boro;
  const want=[...new Set([sHood,...allListings().map(l=>l.hood),...HOODS.filter(h=>h.boro===sb).map(h=>h.id),...HOODS.map(h=>h.id)])].filter(id=>H[id]&&!SAF[id]);
- const redraw=()=>{clearTimeout(safT);safT=setTimeout(()=>{if(!$('#v-safety').hidden)renderSafety();if(openId&&!$('#ov').hidden)detail(openId);if($('#mLayer').value==='safety')drawMap()},500)};
+ const redraw=()=>{clearTimeout(safT);safT=setTimeout(()=>{if(!$('#v-safety').hidden)renderSafety();if(openId&&!$('#ov').hidden)detail(openId);if($('#mLayer').value==='safety')drawMap();if(!$('#v-match').hidden&&MQ.pri.safety)renderMatch()},500)};
  const work=async()=>{safBusy++;while(want.length){const id=want.shift();if(SAF[id])continue;SAF[id]={t:0,F:0,M:0,V:0,loading:1};try{SAF[id]=await hoodSaf(H[id])}catch(e){delete SAF[id]}redraw()}safBusy--};
  for(let k=safBusy;k<5;k++)work()}
 async function loadDet(h){if(DET[h.id]||safState!=='ok')return;DET[h.id]='loading';
@@ -1197,6 +1244,60 @@ $('#v-neighbors').addEventListener('click',async e=>{const t=e.target.closest('b
   try{await del('posts',p.id);if(pOpen===p.id)pOpen=null;toast('Deleted.')}catch(err){toast('Could not delete. Please try again.')}return}});
 setInterval(()=>{if(mode==='supa'&&location.hash==='#neighbors'&&!document.hidden&&!document.activeElement?.closest?.('#v-neighbors form'))loadPosts()},30000);
 
+/* ---------- where to live: rank neighborhoods by fit ---------- */
+// Hearth's guide ratings, 1-5: food scene, nightlife, parks and green space, quiet and family-friendly
+const VIBE={astoria:[5,4,4,3],lic:[4,3,4,3],jh:[5,3,2,3],wburg:[5,5,4,2],gpt:[4,4,3,4],bush:[4,5,2,2],bedstuy:[4,3,2,3],crown:[4,3,4,3],slope:[4,3,5,5],flatbush:[4,2,3,3],ev:[5,5,3,1],uws:[4,2,5,5],harlem:[4,3,4,3],wh:[3,2,5,4],mott:[3,2,2,2],
+fidi:[3,3,3,3],bpc:[3,1,5,5],tribeca:[5,3,4,4],soho:[5,3,2,3],chinatown:[5,3,2,2],les:[5,5,2,1],twobridges:[3,2,3,3],nolita:[5,4,1,2],gv:[5,5,4,2],wv:[5,4,4,3],chelsea:[5,5,4,3],flatiron:[5,3,3,3],gramercy:[4,3,4,4],stuytown:[3,2,4,5],murrayhill:[4,4,2,3],kips:[4,2,3,4],mid:[4,4,3,1],hk:[5,5,3,2],hyards:[4,3,4,3],turtle:[3,2,3,4],ues:[4,2,5,5],yorkville:[4,3,4,4],lincoln:[4,2,5,4],msh:[3,2,5,4],eharlem:[4,2,3,3],hamilton:[3,2,4,4],inwood:[3,2,5,4],rooseveltisl:[2,1,5,5],
+dumbo:[4,2,5,4],bkheights:[4,2,5,5],dtbklyn:[4,3,3,2],fortgreene:[5,3,5,4],clinton:[4,3,3,4],boerum:[5,3,3,4],cobble:[5,3,3,5],carroll:[5,3,3,5],redhook:[3,2,3,4],gowanus:[4,4,2,3],prospectheights:[5,4,5,4],windsor:[3,1,5,5],sunsetpark:[5,2,4,3],bayridge:[4,3,4,5],dyker:[3,1,3,5],bensonhurst:[4,1,2,5],gravesend:[3,1,2,4],sheepshead:[4,1,4,5],brighton:[4,2,4,4],coney:[3,2,4,3],marinepark:[2,1,5,5],midwood:[3,1,2,5],ditmas:[4,2,3,5],kensington:[4,2,4,4],boropark:[3,1,2,5],eflatbush:[3,2,2,3],flatlands:[2,1,3,4],canarsie:[2,1,4,4],plg:[4,3,5,4],ewburg:[4,4,2,2],cypress:[2,1,4,4],eny:[2,1,2,2],brownsville:[2,1,2,2],oceanhill:[2,2,2,3],
+sunnyside:[4,2,3,4],woodside:[4,3,2,3],maspeth:[2,1,2,4],ridgewood:[4,4,3,4],glendale:[2,1,4,5],middlevillage:[2,1,5,5],rego:[3,1,3,5],foresthills:[4,2,5,5],kewgardens:[3,1,5,5],elmhurst:[5,2,2,2],corona:[5,2,5,2],eelmhurst:[3,1,2,4],flushing:[5,3,4,3],bayside:[4,2,5,5],whitestone:[2,1,4,5],collegepoint:[3,1,3,5],freshmeadows:[3,1,4,5],jamaica:[3,2,3,2],hollis:[2,1,3,4],stalbans:[2,1,4,4],richmondhill:[4,2,4,4],ozone:[3,1,3,4],howardbeach:[2,1,4,5],woodhaven:[3,2,4,4],briarwood:[2,1,3,4],rockaway:[3,3,5,4],farrockaway:[2,1,4,3],queensvillage:[2,1,3,5],
+melrose:[3,2,2,2],concourse:[3,2,4,2],highbridge:[2,1,4,2],univheights:[2,1,3,2],fordham:[3,2,4,2],belmont:[5,2,4,3],bedfordpark:[3,1,4,3],norwood:[3,1,4,3],kingsbridge:[3,2,4,3],riverdale:[3,1,5,5],wakefield:[3,1,3,3],williamsbridge:[2,1,3,3],pelhampkwy:[3,1,4,4],morrispark:[3,1,3,4],parkchester:[3,1,3,4],castlehill:[2,1,3,4],soundview:[2,1,4,3],throggs:[3,2,4,5],cityisland:[4,2,4,5],coopcity:[2,1,3,4],huntspoint:[2,1,3,1],longwood:[2,1,2,2],tremont:[2,1,4,2],morrisania:[2,1,3,2],westfarms:[2,1,4,3],allerton:[3,1,3,4],
+stgeorge:[3,3,4,3],tompkinsville:[3,2,3,3],stapleton:[3,2,4,3],rosebank:[3,1,4,4],westbrighton:[3,2,4,4],portrichmond:[2,1,3,3],grasmere:[2,1,4,5],southbeach:[3,1,5,5],newdorp:[3,2,4,5],willowbrook:[2,1,5,5],greatkills:[3,1,5,5],eltingville:[3,1,4,5],tottenville:[2,1,5,5]};
+const PRI=[['safety','Safety'],['food','Food scene'],['night','Nightlife'],['green','Parks and green space'],['quiet','Quiet, family-friendly'],['subway','Subway access']];
+const LVL=['Skip','Nice','Important','Must'];
+const BMULT={0:.85,1:1,2:1.35,3:1.75};
+let MQ=Object.assign({max:3000,beds:'1',place:'midtown',mins:'45',boros:[],pri:{safety:2,food:1,night:0,green:1,quiet:1,subway:1}},store('match')||{});
+const saveMQ=()=>store('match',MQ);
+function safPct(){const v=HOODS.filter(h=>SAF[h.id]&&!SAF[h.id].loading&&SAF[h.id].t!=null).map(h=>[h.id,SAF[h.id].t]).sort((a,b)=>b[1]-a[1]);const o={};v.forEach(([id],i)=>o[id]=v.length>1?i/(v.length-1):.5);return o}
+function scoreHood(h,sp){const vb=VIBE[h.id]||[3,2,3,3],est=Math.round(h.base*(BMULT[MQ.beds]??1)/50)*50,max=+MQ.max||0;
+ const parts=[],why=[],warn=[];let out=false;
+ if(max){const over=(est-max)/max;const s=over<=0?1:Math.max(0,1-over*4);if(over>.2)out=true;parts.push([s,4]);
+  over<=-.15?why.push(`About ${money(est)} for ${bedL(+MQ.beds)}, well under budget`):over<=0?why.push(`About ${money(est)} for ${bedL(+MQ.beds)}, within budget`):warn.push(`About ${money(est)}, ${money(est-max)} over budget`)}
+ let m=null;if(MQ.place&&P[MQ.place]){m=Math.round(mins(h,P[MQ.place],'transit',true));const lim=+MQ.mins||45;const s=m<=lim?1:Math.max(0,1-(m-lim)/20);if(m>lim+20)out=true;parts.push([s,4]);
+  m<=lim?why.push(`${m} min to ${P[MQ.place].name.replace(/ \(.*\)/,'')}`):warn.push(`${m} min to ${P[MQ.place].name.replace(/ \(.*\)/,'')}`)}
+ const val={safety:sp[h.id],food:(vb[0]-1)/4,night:(vb[1]-1)/4,green:(vb[2]-1)/4,quiet:(vb[3]-1)/4,subway:Math.min((h.lines||[]).length,6)/6};
+ const lab={food:'Great food scene',night:'Lively nightlife',green:'Lots of parks and green space',quiet:'Quiet and family-friendly',subway:`${(h.lines||[]).length} subway lines`};
+ for(const [k]of PRI){const w=MQ.pri[k]|0;if(!w)continue;let v=val[k];if(v==null){if(k==='safety')continue;v=.5}
+  const wt=[0,1,2.2,4][w];parts.push([v,wt]);if(w===3&&v<.35)out=true;
+  if(k==='safety'){v>=.6?why.push(`Safer than ${Math.round(v*100)}% of NYC`):w>=2&&v<.35&&warn.push(`More crime complaints than most areas`)}
+  else if(v>=.75&&w>=1)why.push(lab[k]);else if(w>=2&&v<=.25)warn.push(k==='quiet'?'Busy and loud':k==='subway'?'Few or no subway lines':'Not known for '+lab[k].toLowerCase().replace(/^great |^lively |^lots of /,''))}
+ const tw=parts.reduce((a,p)=>a+p[1],0),sc=tw?parts.reduce((a,p)=>a+p[0]*p[1],0)/tw:.5;
+ return{h,sc,pct:Math.round(sc*100),est,m,why,warn,out}}
+function renderMatch(){const box=$('#mtList');if(!box)return;
+ $('#mtPri').innerHTML=PRI.map(([k,n])=>`<div class="pri"><span>${n}</span><div class="seg3" role="group" aria-label="${n}">${LVL.map((l,i)=>`<button type="button" data-pri="${k}" data-lv="${i}" aria-pressed="${(MQ.pri[k]|0)===i}">${l}</button>`).join('')}</div></div>`).join('');
+ $('#mtBoros').innerHTML=BOROS.map(b=>`<button type="button" data-mb="${b}" aria-pressed="${MQ.boros.includes(b)}">${b}</button>`).join('');
+ const sp=safPct(),loading=HOODS.some(h=>!SAF[h.id]||SAF[h.id].loading)&&safState!=='fail';
+ let r=HOODS.filter(h=>!MQ.boros.length||MQ.boros.includes(h.boro)).map(h=>scoreHood(h,sp));
+ const fit=r.filter(x=>!x.out).sort((a,b)=>b.sc-a.sc),near=r.filter(x=>x.out).sort((a,b)=>b.sc-a.sc);
+ const list=(fit.length?fit:near).slice(0,MQ.show||12);
+ $('#mtSum').innerHTML=fit.length?`<b>${fit.length}</b> neighborhood${fit.length>1?'s':''} fit what you're looking for.${loading&&MQ.pri.safety?' <span class="muted">Safety data is still loading, so rankings may shift a little.</span>':''}`:`<b>Nothing fits everything.</b> These come closest. Try a higher budget, a longer commute or fewer “Must” priorities.`;
+ box.innerHTML=list.map((x,i)=>{const h=x.h;return `<article class="mt">
+  <div class="mtTop"><span class="mtN">${i+1}</span><div style="flex:1;min-width:0"><h3>${esc(h.name)}</h3><span class="small muted">${esc(h.boro)}</span></div><div class="mtP"><b>${x.pct}%</b><span class="small muted">match</span></div></div>
+  <div class="track" style="height:8px;margin:10px 0 12px"><div class="fill t" style="width:${x.pct}%"></div></div>
+  <p class="small" style="margin:0 0 8px">${esc(h.blurb||'')}</p>
+  <ul class="why">${x.why.slice(0,4).map(w=>`<li>${esc(w)}</li>`).join('')}${x.warn.slice(0,2).map(w=>`<li class="wn">${esc(w)}</li>`).join('')}</ul>
+  <div class="mtB"><a class="btn" href="#homes" data-gohood="${h.id}">See homes</a><a class="btn ghost" href="#safety" data-sh="${h.id}">Safety</a><a class="btn ghost" href="#nearby" data-nh="${h.id}">Things to do</a><a class="btn ghost" href="#neighbors" data-ph="${h.id}">Ask locals</a></div></article>`}).join('');
+ const total=fit.length||near.length;$('#mtMore').hidden=total<=list.length}
+$('#v-match').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.pri){MQ.pri[d.pri]=+d.lv;MQ.show=12;saveMQ();return renderMatch()}
+ if(d.mb){MQ.boros=MQ.boros.includes(d.mb)?MQ.boros.filter(b=>b!==d.mb):[...MQ.boros,d.mb];MQ.show=12;saveMQ();return renderMatch()}
+ if(t.id==='mtGo'){$('#mtSum').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.id==='mtMore'){MQ.show=(MQ.show||12)+12;return renderMatch()}
+ if(t.id==='mtReset'){MQ={max:3000,beds:'1',place:'midtown',mins:'45',boros:[],pri:{safety:2,food:1,night:0,green:1,quiet:1,subway:1}};saveMQ();mtFill();return renderMatch()}});
+function mtFill(){$('#mtMax').value=MQ.max||'';$('#mtBeds').value=MQ.beds;$('#mtPlace').value=MQ.place||'';$('#mtMins').value=MQ.mins}
+$('#mtPlace').innerHTML='<option value="">I don\'t commute / work from home</option>'+PLACES.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+mtFill();
+['#mtMax','#mtBeds','#mtPlace','#mtMins'].forEach(s=>$(s).addEventListener(s==='#mtMax'?'input':'change',()=>{MQ.max=+$('#mtMax').value||0;MQ.beds=$('#mtBeds').value;MQ.place=$('#mtPlace').value;MQ.mins=$('#mtMins').value;MQ.show=12;saveMQ();clearTimeout(renderMatch.t);renderMatch.t=setTimeout(renderMatch,150)}));
+
 /* ---------- trust ---------- */
 function renderTrust(){
  const mine=S.reports.filter(r=>r.uid===me);let pts=0,right=0,wrong=0;
@@ -1251,10 +1352,10 @@ async function uploadPhotos(lid,files,start,say){let done=0;
 function setPhotoMode(){const on=mode==='supa';$('#lPhotos').disabled=!on;if(!on)$('#lPhotoNote').textContent='Photo uploads work on the live site, once you are signed in.'}
 
 /* ---------- routing & events ---------- */
-const VIEWS=['homes','history','safety','commute','nearby','neighbors','trust','list','inbox'];
+const VIEWS=['homes','match','history','safety','commute','nearby','neighbors','trust','list','inbox'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'homes';
  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
-function render(){renderHomes();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();renderAlerts();renderInbox();if(openId&&!$('#ov').hidden)detail(openId)}
+function render(){renderHomes();renderMatch();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();renderAlerts();renderInbox();if(openId&&!$('#ov').hidden)detail(openId)}
 const opts=hoodOpts('');
 document.addEventListener('change',e=>{const k=e.target.dataset?.pick;if(!k)return;const v=e.target.value;
  if(k==='hh'){hHood=v;renderHistory()}else if(k==='sh'){sHood=v;store('sHood',v);if(safState==='ok'&&(!SAF[v]||SAF[v].loading))hoodSaf(H[v]).then(r=>{SAF[v]=r;renderSafety()}).catch(()=>{});renderSafety()}else if(k==='nh'){nHood=v;store('nHood',v);renderNearby()}else if(k==='pf'){pF=v;pShow=30;if(v)$('#pHood').value=v;renderNeighbors()}});
