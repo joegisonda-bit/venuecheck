@@ -211,3 +211,43 @@ $$;
 revoke execute on function public.after_confirm(), public.after_report(), public.handle_new_user(), public.my_honor() from public, anon, authenticated;
 revoke execute on function public.is_mod(), public.is_banned() from public;
 grant execute on function public.is_mod(), public.is_banned() to anon, authenticated;
+
+-- Listing photos -------------------------------------------------------------
+-- Public bucket: photos are meant to be seen. Only a listing's poster can add
+-- photos to it (up to 12), inside a folder named after the listing's id.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('listing-photos', 'listing-photos', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+
+create table public.listing_photos (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.listings(id) on delete cascade,
+  path text not null unique check (path ~ '^[0-9a-f-]{36}/[A-Za-z0-9._-]{1,80}$'),
+  position smallint not null default 0 check (position between 0 and 99),
+  created_at timestamptz not null default now(),
+  check (split_part(path, '/', 1) = listing_id::text)
+);
+create index on public.listing_photos (listing_id, position);
+alter table public.listing_photos enable row level security;
+
+create function public.photo_count(p_listing uuid) returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.listing_photos where listing_id = p_listing
+$$;
+revoke execute on function public.photo_count(uuid) from public;
+grant execute on function public.photo_count(uuid) to authenticated;
+
+create policy "photos of visible listings" on public.listing_photos for select
+  using (exists (select 1 from public.listings l where l.id = listing_id));
+create policy "poster adds photos" on public.listing_photos for insert to authenticated
+  with check (not public.is_banned()
+    and exists (select 1 from public.listings l where l.id = listing_id and l.owner_id = auth.uid() and l.status in ('pending','verified'))
+    and public.photo_count(listing_id) < 12);
+create policy "poster or moderator removes photos" on public.listing_photos for delete to authenticated
+  using (public.is_mod() or exists (select 1 from public.listings l where l.id = listing_id and l.owner_id = auth.uid()));
+
+create policy "poster uploads listing photos" on storage.objects for insert to authenticated
+  with check (bucket_id = 'listing-photos' and not public.is_banned()
+    and exists (select 1 from public.listings l where l.id::text = (storage.foldername(name))[1] and l.owner_id = auth.uid() and l.status in ('pending','verified')));
+create policy "poster or moderator deletes listing photos" on storage.objects for delete to authenticated
+  using (bucket_id = 'listing-photos' and (owner_id = auth.uid()::text or public.is_mod()));

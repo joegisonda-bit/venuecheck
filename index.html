@@ -71,6 +71,18 @@ nav a[aria-current=page]{background:var(--card);color:var(--deep)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px}
 .card{background:var(--card);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;border:1px solid var(--line);text-align:left;padding:0;color:var(--ink);font-weight:400;min-height:0}
 .card:hover{transform:translateY(-2px)}
+.card img.ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--line)}
+.mapcard img.ph{width:110px;height:80px;object-fit:cover;flex:none;border-radius:10px}
+.galw{position:relative;background:#1b1311}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal img{flex:0 0 100%;width:100%;aspect-ratio:16/10;object-fit:cover;scroll-snap-align:start;min-width:0}
+.galw .gb{position:absolute;top:50%;transform:translateY(-50%);width:44px;padding:0;justify-content:center;background:rgba(255,255,255,.92);color:#2b1a17;font-size:22px}
+.galw .gp{left:10px}.galw .gn{right:10px}
+.galw .gc{position:absolute;left:12px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.thumbs div{position:relative}
+.thumbs img{width:96px;height:72px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;width:32px;min-height:32px;padding:0;justify-content:center;font-size:18px;background:var(--ink);color:var(--bg)}
 .card.hl{outline:3px solid var(--teal);outline-offset:2px}
 /* map */
 .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -341,6 +353,9 @@ footer a{color:var(--sun)}
    <label>Available from<input id="lAvail" type="date"></label>
   </div>
   <div class="alert" id="lPriceMsg" hidden></div>
+  <label>Photos of this unit (up to 12)<input id="lPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+  <div class="thumbs" id="lThumbs"></div>
+  <p class="small muted" id="lPhotoNote">Use real photos of this exact apartment. Photos copied from other listings are one of the top reasons listings get removed.</p>
   <label>Describe the home<textarea id="lDesc" maxlength="800" placeholder="Sunny corner unit, laundry in building, cats welcome."></textarea></label>
   <div class="fg" style="margin-top:14px">
    <label>Leasing phone<input id="lPhone" maxlength="30" placeholder="(555) 010-2299"></label>
@@ -547,7 +562,7 @@ function renderHomes(){
  if($('#mArea').checked)a=a.filter(({l})=>inView(l));
  $('#resSub').textContent=a.length+' home'+(a.length===1?'':'s')+($('#mArea').checked?' in map view':'')+', all with no broker fee';
  const c1=CM.dests[0];
- $('#list').innerHTML=a.length?a.map(({l,t})=>{const cm=c1?commuteFor(l.hood)[0]:null;return `<button class="card" type="button" data-id="${esc(l.id)}">${cardArt(l)}<div class="b"><div class="price">${money(l.rent)}<small> /month</small></div><b>${esc(l.title)}</b><span class="small muted">${esc(l.complex)} · ${esc(H[l.hood]?.name)} · ${bedL(l.beds)}, ${l.baths} bath${l.sqft?' · '+l.sqft+' sq ft':''}</span>${cm?`<span class="small">${cm.m} min to ${esc(P[cm.d.place].name)} ${modeL[cm.d.mode]}</span>`:''}<div class="tags">${badges(l,t)}</div></div></button>`}).join(''):`<div class="empty"><h3>No homes match yet</h3><p class="muted">Try another neighborhood or a higher rent.</p></div>`;
+ $('#list').innerHTML=a.length?a.map(({l,t})=>{const cm=c1?commuteFor(l.hood)[0]:null;return `<button class="card" type="button" data-id="${esc(l.id)}">${l.photos?.length?`<img class="ph" src="${esc(l.photos[0])}" alt="" loading="lazy">`:cardArt(l)}<div class="b"><div class="price">${money(l.rent)}<small> /month</small></div><b>${esc(l.title)}</b><span class="small muted">${esc(l.complex)} · ${esc(H[l.hood]?.name)} · ${bedL(l.beds)}, ${l.baths} bath${l.sqft?' · '+l.sqft+' sq ft':''}</span>${cm?`<span class="small">${cm.m} min to ${esc(P[cm.d.place].name)} ${modeL[cm.d.mode]}</span>`:''}<div class="tags">${badges(l,t)}</div></div></button>`}).join(''):`<div class="empty"><h3>No homes match yet</h3><p class="muted">Try another neighborhood or a higher rent.</p></div>`;
 }
 
 /* ---------- map ---------- */
@@ -576,7 +591,7 @@ function legend(sh){const lg=$('#mLegend');lg.hidden=!sh.L;if(!sh.L)return;
 function mapCard(){const mc=$('#mapCard'),x=sel&&HA.find(a=>a.l.id===sel);
  if(!x){mc.hidden=true;return}
  const l=x.l,ll=llOf(l),d=CM.dests[0];mc.hidden=false;
- mc.innerHTML=`${cardArt(l)}<div><div class="price" style="font-size:21px">${money(l.rent)}<small> /mo</small></div><b style="font-size:15px">${esc(l.title)}</b><div class="small muted">${bedL(l.beds)} · ${esc(H[l.hood].name)}</div>${d?`<div class="small">${hav(ll,P[d.place]).toFixed(1)} mi to ${esc(P[d.place].name)} · <a href="${gdir(ll,P[d.place],d.mode)}">Route</a></div>`:''}<button type="button" data-id="${esc(l.id)}" style="margin-top:6px;min-height:38px">View home</button></div><button type="button" class="x2" data-unsel aria-label="Close preview">×</button>`}
+ mc.innerHTML=`${l.photos?.length?`<img class="ph" src="${esc(l.photos[0])}" alt="">`:cardArt(l)}<div><div class="price" style="font-size:21px">${money(l.rent)}<small> /mo</small></div><b style="font-size:15px">${esc(l.title)}</b><div class="small muted">${bedL(l.beds)} · ${esc(H[l.hood].name)}</div>${d?`<div class="small">${hav(ll,P[d.place]).toFixed(1)} mi to ${esc(P[d.place].name)} · <a href="${gdir(ll,P[d.place],d.mode)}">Route</a></div>`:''}<button type="button" data-id="${esc(l.id)}" style="margin-top:6px;min-height:38px">View home</button></div><button type="button" class="x2" data-unsel aria-label="Close preview">×</button>`}
 function drawMap(){if($('#v-homes').hidden||mapMode==='list')return;
  const sh=shades();legend(sh);mapCard();
  if(LM)return drawReal(sh);
@@ -640,7 +655,7 @@ function detail(id){const l=LID(id);if(!l)return;openId=id;const t=trust(l),h=H[
  else if(f.flag==='low')warn=`<div class="alert w"><b>This rent is ${Math.round((1-f.r)*100)}% below what similar homes rented for.</b>That can be a genuine deal, but it's also the most common bait tactic. Tour in person, and never pay anything before you have seen the unit and signed a lease.</div>`;
  else if(f.flag==='high')warn=`<div class="alert a"><b>Above recent rents</b>Similar homes nearby rented for around ${money(f.m)}. Worth asking what's included.</div>`;
  else warn=`<div class="alert t"><b>Fair price</b>In line with what similar ${bedL(l.beds).toLowerCase()} homes in ${esc(h.name)} rented for recently.</div>`;
- $('#sheet').innerHTML=`<button class="x" type="button" data-close aria-label="Close">×</button><div class="hdr">${cardArt(l).replace('<svg','<svg class="hdr"')}</div><div class="pad">
+ $('#sheet').innerHTML=`<button class="x" type="button" data-close aria-label="Close">×</button>${l.photos?.length?`<div class="galw"><div class="gal" id="gal" tabindex="0" aria-label="Photos, ${l.photos.length}">${l.photos.map((u,i)=>`<img src="${esc(u)}" alt="Photo ${i+1} of ${l.photos.length}" loading="${i?'lazy':'eager'}">`).join('')}</div>${l.photos.length>1?`<button type="button" class="gb gp" data-gal="-1" aria-label="Previous photo">‹</button><button type="button" class="gb gn" data-gal="1" aria-label="Next photo">›</button>`:''}<span class="gc" id="galC">1 / ${l.photos.length}</span></div>`:`<div class="hdr">${cardArt(l).replace('<svg','<svg class="hdr"')}</div>`}<div class="pad">
  <div class="tags" style="margin-bottom:8px">${badges(l,t)}</div>
  <h2 id="dTitle" style="margin-bottom:4px">${esc(l.title)}</h2>
  <p class="muted">${esc(l.complex)} · ${esc(l.addr)}, ${esc(h.boro)} · <a href="#homes" data-onmap="${esc(l.id)}">Show on map</a></p>
@@ -785,12 +800,30 @@ function priceMsg(){const r=+$('#lRent').value,m=$('#lPriceMsg');if(!r){m.hidden
 ['#lRent','#lHood','#lBeds'].forEach(s=>$(s).addEventListener('input',priceMsg));
 $('#lForm').addEventListener('submit',async e=>{e.preventDefault();if(needAuth())return;if(isBanned())return toast('Your account has been removed and cannot post.');
  const g=s=>$(s).value.trim(),id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),av=g('#lAvail');
- const doc={title:(bedL(+g('#lBeds'))+' at '+g('#lName')),complex:g('#lName'),role:g('#lRole'),proof:g('#lProof'),proofNo:g('#lProofNo'),hood:g('#lHood'),addr:g('#lAddr'),beds:+g('#lBeds'),baths:+g('#lBaths')||1,sqft:+g('#lSqft')||0,rent:+g('#lRent'),dep:+g('#lDep')||0,availAt:av?new Date(av+'T12:00').getTime():Date.now(),availDate:av||null,desc:g('#lDesc'),phone:g('#lPhone'),email:g('#lEmail'),feat:[],c:['#d9774f','#7a5c8e','#4f8a83','#a8763e','#5a6f9c','#c9584a'][hsh(id)%6],fl:3+hsh(id)%5,uid:me,at:Date.now(),ver:''};
+ const doc={title:(bedL(+g('#lBeds'))+' at '+g('#lName')),complex:g('#lName'),role:g('#lRole'),proof:g('#lProof'),proofNo:g('#lProofNo'),hood:g('#lHood'),addr:g('#lAddr'),beds:+g('#lBeds'),baths:+g('#lBaths')||1,sqft:+g('#lSqft')||0,rent:+g('#lRent'),dep:+g('#lDep')||0,availAt:av?new Date(av+'T12:00').getTime():Date.now(),availDate:av||null,files:PH.map(p=>p.f),desc:g('#lDesc'),phone:g('#lPhone'),email:g('#lEmail'),feat:[],c:['#d9774f','#7a5c8e','#4f8a83','#a8763e','#5a6f9c','#c9584a'][hsh(id)%6],fl:3+hsh(id)%5,uid:me,at:Date.now(),ver:''};
  $('#lSubmit').disabled=true;
- try{await put('listings',id,doc);$('#lForm').reset();$('#lPriceMsg').hidden=true;toast('Posted. It shows as "verification pending" until the ownership record is checked.');location.hash='homes'}catch(err){toast('Could not post the listing. Please try again.')}
+ try{await put('listings',id,doc);$('#lForm').reset();PH.forEach(p=>URL.revokeObjectURL(p.url));PH=[];renderThumbs();$('#lPriceMsg').hidden=true;toast('Posted. It shows as "verification pending" until the ownership record is checked.');location.hash='homes'}catch(err){toast('Could not post the listing. Please try again.')}
  $('#lSubmit').disabled=false});
 function renderMine(){const mine=S.listings.filter(l=>l.uid===me);
- $('#lMine').innerHTML=mine.length?`<h3>Your listings</h3>${mine.map(l=>{const t=trust(l);return `<div class="place"><span><b>${esc(l.title)}</b><br><span class="small muted">${money(l.rent)}/mo · ${l.rentedAt?'Rented '+fmtD(l.rentedAt):t.removed?'Removed':t.review?'Hidden for review':t.verified?'Live and verified':'Live, verification pending'}</span></span>${l.rentedAt||t.removed?'':`<button type="button" class="ghost" data-rented="${esc(l.id)}">Mark as rented</button>`}</div>`}).join('')}<p class="note">Marking a home as rented takes it down and adds its rent to the public price history.</p>`:''}
+ $('#lMine').innerHTML=mine.length?`<h3>Your listings</h3>${mine.map(l=>{const t=trust(l);return `<div class="place"><span><b>${esc(l.title)}</b><br><span class="small muted">${money(l.rent)}/mo · ${l.rentedAt?'Rented '+fmtD(l.rentedAt):t.removed?'Removed':t.review?'Hidden for review':t.verified?'Live and verified':'Live, verification pending'}</span></span>${l.rentedAt||t.removed?'':`<span class="btns" style="margin:0">${mode==='supa'&&!t.review?`<label class="btn ghost" style="cursor:pointer">Add photos (${(l.photos||[]).length}/12)<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-addph="${esc(l.id)}" hidden></label>`:''}<button type="button" class="ghost" data-rented="${esc(l.id)}">Mark as rented</button></span>`}</div>`}).join('')}<p class="note">Marking a home as rented takes it down and adds its rent to the public price history.</p>`:''}
+
+/* ---------- photos ---------- */
+let PH=[];
+const MAXPH=12;
+function renderThumbs(){$('#lThumbs').innerHTML=PH.map((p,i)=>`<div><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-rmph="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('')}
+$('#lPhotos').addEventListener('change',e=>{const fs=[...e.target.files].filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type));
+ const room=MAXPH-PH.length;if(fs.length>room)toast('Up to 12 photos per listing.');
+ fs.slice(0,Math.max(0,room)).forEach(f=>PH.push({f,url:URL.createObjectURL(f)}));e.target.value='';renderThumbs()});
+async function shrink(f){const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Could not read photo')),'image/jpeg',.82))}
+async function uploadPhotos(lid,files,start,say){let done=0;
+ for(let i=0;i<files.length;i++){say(`Uploading photo ${i+1} of ${files.length}…`);
+  try{const blob=await shrink(files[i]),path=`${lid}/${Date.now().toString(36)}-${i}.jpg`;
+   const u=await SB.storage.from('listing-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(u.error)throw u.error;
+   const r=await SB.from('listing_photos').insert({listing_id:lid,path,position:start+i});if(r.error)throw r.error;done++}catch(e){console.warn('photo upload failed',e)}}
+ say('');return done}
+function setPhotoMode(){const on=mode==='supa';$('#lPhotos').disabled=!on;if(!on)$('#lPhotoNote').textContent='Photo uploads work on the live site, once you are signed in.'}
 
 /* ---------- routing & events ---------- */
 const VIEWS=['homes','history','safety','commute','nearby','neighbors','trust','list'];
@@ -820,14 +853,21 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
  if(d.rm!==undefined){CM.dests.splice(+d.rm,1);return saveCM()}
  if(d.open)return detail(d.open);
  if(d.mod)return moderate(d.mod,d.lid);
+ if(d.rmph!==undefined){const x=PH.splice(+d.rmph,1)[0];if(x)URL.revokeObjectURL(x.url);return renderThumbs()}
+ if(d.gal){const g=$('#gal');if(g)g.scrollBy({left:+d.gal*g.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  if(d.rented){try{await patch('listings',d.rented,{rentedAt:Date.now()});toast('Marked as rented. Thank you for keeping things current.')}catch(err){toast('Could not update.')}}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
+$('#ov').addEventListener('scroll',e=>{const g=e.target;if(g.id!=='gal')return;$('#galC').textContent=(Math.round(g.scrollLeft/g.clientWidth)+1)+' / '+g.children.length},true);
+$('#ov').addEventListener('keydown',e=>{if(e.target.id!=='gal')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.target.scrollBy({left:(e.key==='ArrowRight'?1:-1)*e.target.clientWidth})}});
+$('#lMine').addEventListener('change',async e=>{const lid=e.target.dataset?.addph;if(!lid)return;const l=LID(lid),have=(l?.photos||[]).length;
+ const fs=[...e.target.files].filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type)).slice(0,MAXPH-have);e.target.value='';if(!fs.length)return toast(have>=MAXPH?'This listing already has 12 photos.':'Choose JPEG, PNG or WebP photos.');
+ const n=await uploadPhotos(lid,fs,have,m=>{if(m)toast(m)});await loadSB();toast(n===fs.length?`Added ${n} photo${n>1?'s':''}.`:`${n} of ${fs.length} photos added. Please try the rest again.`)});
 $('#rov').addEventListener('click',e=>{if(e.target.id==='rov')rClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#mov').hidden=true;$('#aov').hidden=true;if(!$('#ov').hidden||!$('#rov').hidden)closeOv()}});
 addEventListener('hashchange',()=>{closeOv();route();scrollTo(0,0)});
 addEventListener('claude:export',e=>e.detail.setRows('#list',visible().map(({l,t})=>({Listing:l.title,Building:l.complex,Neighborhood:H[l.hood]?.name,Size:bedL(l.beds),Rent:money(l.rent),'Broker fee':'$0',Verified:t.verified?'Yes':'Pending','Price check':t.f.flag,Reports:t.reports,'Confirmed real':t.conf,Phone:l.phone||'',Email:l.email||''}))));
-heroArt();setMode(mapMode);route();loadSafety();
+heroArt();setMode(mapMode);route();loadSafety();setPhotoMode();
 
 /* ---------- backend: Supabase when configured, else this page's db, else this device ---------- */
 const COLS=['#d9774f','#7a5c8e','#4f8a83','#a8763e','#5a6f9c','#c9584a'];
@@ -854,15 +894,17 @@ async function loadSB(){
  if(session){const r=await SB.from('profiles').select('*').eq('id',session.user.id).maybeSingle();myProf=r.data||null}
  owner=!!myProf?.is_moderator;
  const none={data:[]};
- const [ls,rp,cf,lg,ps,pf]=await Promise.all([
+ const [ls,rp,cf,lg,ps,pf,ph]=await Promise.all([
   SB.from('listings').select('*').order('created_at',{ascending:false}).limit(1000),
   session?SB.from('reports').select('*').limit(5000):none,
   SB.from('confirmations').select('*').limit(10000),
   SB.from('ledger').select('*').order('created_at',{ascending:false}).limit(1000),
   SB.from('posts').select('*,profiles(display_name)').order('created_at',{ascending:false}).limit(500),
-  session?SB.from('listing_proofs').select('*'):none]);
+  session?SB.from('listing_proofs').select('*'):none,
+  SB.from('listing_photos').select('listing_id,path,position').order('position').limit(20000)]);
  const proofs=Object.fromEntries((pf.data||[]).map(x=>[x.listing_id,x]));
- S.listings=(ls.data||[]).map(r=>({...mapL(r),proof:proofs[r.id]?.proof_type||'',proofNo:proofs[r.id]?.proof_no||''}));
+ const pics={};(ph.data||[]).forEach(x=>(pics[x.listing_id]??=[]).push(SB.storage.from('listing-photos').getPublicUrl(x.path).data.publicUrl));
+ S.listings=(ls.data||[]).map(r=>({...mapL(r),photos:(pics[r.id]||[]).filter(u=>/^https:\/\//.test(u)),proof:proofs[r.id]?.proof_type||'',proofNo:proofs[r.id]?.proof_no||''}));
  S.reports=(rp.data||[]).map(r=>({listingId:r.listing_id,uid:r.reporter_id,reason:r.reason,note:r.note,at:Date.parse(r.created_at)}));
  S.confirms=(cf.data||[]).map(r=>({listingId:r.listing_id,uid:r.user_id,at:Date.parse(r.created_at)}));
  S.ledger=(lg.data||[]).map(r=>({listingId:r.listing_id,title:r.title,action:r.action,why:r.why,at:Date.parse(r.created_at)}));
@@ -874,7 +916,9 @@ async function sbPut(coll,doc){let r;
  else if(coll==='confirms')r=await SB.from('confirmations').insert({listing_id:doc.listingId,user_id:me});
  else if(coll==='posts')r=await SB.from('posts').insert({user_id:me,hood:doc.hood,kind:doc.kind,body:doc.text});
  else if(coll==='listings'){r=await SB.from('listings').insert({owner_id:me,building:doc.complex,title:doc.title,poster_role:doc.role,hood:doc.hood,address:doc.addr,beds:doc.beds,baths:doc.baths,sqft:doc.sqft||null,rent:doc.rent,deposit:doc.dep,available_on:doc.availDate,description:doc.desc||null,phone:doc.phone||null,email:doc.email||null}).select('id').single();
-  if(!r.error)r=await SB.from('listing_proofs').insert({listing_id:r.data.id,proof_type:doc.proof,proof_no:doc.proofNo})}
+  if(r.error)throw r.error;const lid=r.data.id;r=await SB.from('listing_proofs').insert({listing_id:lid,proof_type:doc.proof,proof_no:doc.proofNo});if(r.error)throw r.error;
+  if(doc.files?.length){const n=await uploadPhotos(lid,doc.files,0,m=>$('#lStatus').textContent=m);if(n<doc.files.length)toast(`${doc.files.length-n} photo${doc.files.length-n>1?'s':''} could not be uploaded. Add them from Your listings.`)}
+  await loadSB();return}
  else return;
  if(r.error)throw r.error;await loadSB()}
 async function connectSupabase(){const C=window.HEARTH_CONFIG;if(!C?.supabaseUrl||!C?.supabaseKey)return false;
@@ -884,7 +928,7 @@ async function connectSupabase(){const C=window.HEARTH_CONFIG;if(!C?.supabaseUrl
  $('#authBtn').hidden=false;$('#hNote').textContent='Recent rents shown in price checks are sample figures until enough leases close on Hearth. Neighborhoods, subway lines, places and NYPD data are real.';
  session=(await SB.auth.getSession()).data.session;
  SB.auth.onAuthStateChange((ev,s)=>{const was=session?.user?.id;session=s;if(s?.user?.id!==was){$('#aov').hidden=true;loadSB()}});
- await loadSB();return true}
+ setPhotoMode();await loadSB();return true}
 (async()=>{try{
  if(await connectSupabase().catch(e=>{console.warn('Hearth backend unavailable',e);return false}))return;
  const c=window.claude;if(!c?.use)return;
