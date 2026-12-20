@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearth apartments</title>
+<title>Hearth: NYC apartments with no broker fees</title>
+<meta name="description" content="New York City apartments posted by the buildings themselves. No brokers, no broker fees, fake listings removed in public. Check safety, commutes and recent rents before you move.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hearth">
+<meta property="og:title" content="Hearth: NYC apartments with no broker fees">
+<meta property="og:description" content="Apartments posted by the buildings themselves. No brokers, no fees, no bait listings.">
+<meta property="og:url" content="https://hearth-nyc.netlify.app/">
+<meta property="og:image" content="https://hearth-nyc.netlify.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2694b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="A broker-free New York City apartment search site where buildings and owners list directly with no broker fees. Renters browse listings on a map with price pins and in a list, with a fair-price check against recent rents and sales, live NYPD safety data, commute times with real routes, subway lines and things to do, and can report fake listings through a public honor system with a transparent trust ledger. Warm coral dusk illustration of lit apartment buildings; similar to a rental listings marketplace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
@@ -577,7 +589,7 @@ function renderHomes(){
  if($('#mArea').checked)a=a.filter(({l})=>inView(l));
  $('#resSub').textContent=a.length+' home'+(a.length===1?'':'s')+($('#mArea').checked?' in map view':'')+', all with no broker fee';
  const c1=CM.dests[0];
- $('#list').innerHTML=a.length?a.map(({l,t})=>{const cm=c1?commuteFor(l.hood)[0]:null;return `<button class="card" type="button" data-id="${esc(l.id)}">${l.photos?.length?`<img class="ph" src="${esc(l.photos[0])}" alt="" loading="lazy">`:cardArt(l)}<div class="b"><div class="price">${money(l.rent)}<small> /month</small></div><b>${esc(l.title)}</b><span class="small muted">${esc(l.complex)} · ${esc(H[l.hood]?.name)} · ${bedL(l.beds)}, ${l.baths} bath${l.sqft?' · '+l.sqft+' sq ft':''}</span>${cm?`<span class="small">${cm.m} min to ${esc(P[cm.d.place].name)} ${modeL[cm.d.mode]}</span>`:''}<div class="tags">${badges(l,t)}</div></div></button>`}).join(''):`<div class="empty"><h3>No homes match yet</h3><p class="muted">Try another neighborhood or a higher rent.</p></div>`;
+ $('#list').innerHTML=a.length?a.map(({l,t})=>{const cm=c1?commuteFor(l.hood)[0]:null;return `<button class="card" type="button" data-id="${esc(l.id)}">${l.photos?.length?`<img class="ph" src="${esc(l.photos[0])}" alt="" loading="lazy">`:cardArt(l)}<div class="b"><div class="price">${money(l.rent)}<small> /month</small></div><b>${esc(l.title)}</b><span class="small muted">${esc(l.complex)} · ${esc(H[l.hood]?.name)} · ${bedL(l.beds)}, ${l.baths} bath${l.sqft?' · '+l.sqft+' sq ft':''}</span>${cm?`<span class="small">${cm.m} min to ${esc(P[cm.d.place].name)} ${modeL[cm.d.mode]}</span>`:''}<div class="tags">${badges(l,t)}</div></div></button>`}).join(''):!visible().length?`<div class="empty"><h3>Hearth just opened</h3><p class="muted" style="max-width:52ch;margin-inline:auto">Buildings are joining now, and every home will be posted by the people who own or manage it, with no broker fee. While you wait, explore safety, commutes and things to do in each neighborhood.</p><div class="btns" style="justify-content:center"><a class="btn" href="#list">List your building free</a><a class="btn ghost" href="#safety">Check a neighborhood</a></div></div>`:`<div class="empty"><h3>No homes match yet</h3><p class="muted">Try another neighborhood or a higher rent.</p></div>`;
 }
 
 /* ---------- map ---------- */
