@@ -258,6 +258,19 @@ form .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200p
 footer{background:#2b1a17;color:#f7ece6}
 footer a{color:var(--sun)}
 .seg{display:flex;gap:4px;background:#f3ebe4;border-radius:999px;padding:4px;margin:6px 0 14px}.seg button{flex:1;background:none;color:#5b463f;box-shadow:none;border-radius:999px;padding:7px 10px;font-weight:600}.seg button[aria-pressed=true]{background:#fff;color:#2e211d;box-shadow:0 1px 3px #0002}
+.auth{max-width:420px}
+.aHead{text-align:center;margin:6px 0 4px}.aHead svg{display:block;margin:0 auto 6px}.aHead h3{margin-bottom:4px}
+.aTabs{margin:12px 0 18px}
+#aForm label{margin-bottom:14px}
+.aPwTop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}.aPwTop label{margin:0!important}.aPwTop .linkbtn{font-size:14px}
+.pwWrap{position:relative}.pwWrap input{padding-right:74px}
+.pwEye{position:absolute;right:5px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 12px;background:none;color:var(--muted);border:0;font-size:14px}
+.pwEye:hover{color:var(--ink);background:var(--card)}
+.aErr{min-height:0;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--warn)}.aErr:empty{margin:0}.aErr.ok{color:var(--teal)}
+button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-height:50px;font-size:17px}
+.aAlt{text-align:center;margin:14px 0 0}
+.aLegal{text-align:center;margin:14px 0 0;font-size:13px}
+.aDone{text-align:center;padding:8px 0}.aIcon{width:60px;height:60px;border-radius:50%;background:var(--tealbg);color:var(--teal);display:grid;place-items:center;margin:4px auto 12px}
 .linkbtn{background:none;border:0;box-shadow:none;padding:0;color:#b4462c;text-decoration:underline;font:inherit;cursor:pointer}
 .legal{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;padding-top:14px;border-top:1px solid #ffffff2a;font-size:14px}.legal a{color:#fff}
 .danger{margin-top:22px;padding-top:16px;border-top:1px solid #eadfd6}
@@ -496,17 +509,23 @@ footer a{color:var(--sun)}
  <label class="check"><input type="checkbox" id="rPledge" required>I'm reporting in good faith. I understand false reports cost honor points.</label>
  <div class="btns"><button type="submit" class="teal">Send report</button><button type="button" class="ghost" id="rCancel">Cancel</button></div>
 </form></div></div>
-<div class="ov" id="aov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aTitle" style="max-width:460px"><button class="x" type="button" id="aClose" aria-label="Close">×</button><form class="pad" id="aForm">
- <h3 id="aTitle">Sign in to Hearth</h3>
- <div class="seg" role="group" aria-label="How to sign in"><button type="button" id="aUsePw" aria-pressed="true">Password</button><button type="button" id="aUseLink" aria-pressed="false">Email me a link</button></div>
- <label>Email<input id="aEmail" type="email" required autocomplete="email" maxlength="120"></label>
- <div id="aPwBox"><label>Password<input id="aPw" type="password" minlength="8" maxlength="72" autocomplete="current-password"></label>
-  <p class="small muted" style="margin:4px 0 0">At least 8 characters. <button type="button" class="linkbtn" id="aForgot">Forgot your password?</button></p></div>
- <p class="small muted" id="aLinkNote" hidden>We'll email you a one-time sign-in link. No password needed.</p>
- <div class="btns"><button type="submit" id="aGo">Sign in</button><button type="button" class="ghost" id="aNew">Create account</button></div>
- <p class="small" id="aMsg" role="status"></p>
- <p class="small muted">By signing in you agree to the <a href="terms.html" target="_blank">terms of use</a> and <a href="privacy.html" target="_blank">privacy policy</a>. We never share your email address.</p>
-</form></div></div>
+<div class="ov" id="aov" hidden><div class="sheet auth" role="dialog" aria-modal="true" aria-labelledby="aTitle"><button class="x" type="button" id="aClose" aria-label="Close">×</button><div class="pad">
+ <div class="aHead"><svg width="40" height="40" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 14 15 4l11 10v12H4z" fill="#f2694b"/><path d="M15 25c-4-3-6.5-5-6.5-7.6a3.3 3.3 0 0 1 6.5-1 3.3 3.3 0 0 1 6.5 1C21.5 20 19 22 15 25z" fill="#fff"/></svg>
+  <h3 id="aTitle">Welcome to Hearth</h3><p class="small muted" id="aWhy">Free for renters and buildings. No brokers, ever.</p></div>
+ <div class="tabs aTabs" role="tablist" aria-label="Sign in or create an account"><button type="button" role="tab" id="aTabIn" aria-selected="true">Sign in</button><button type="button" role="tab" id="aTabUp" aria-selected="false">Create account</button></div>
+ <form id="aForm" novalidate>
+  <label id="aNameL" hidden>Your name<input id="aName" maxlength="60" autocomplete="name" placeholder="How neighbors will see you"></label>
+  <label>Email<input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="you@example.com"></label>
+  <div class="aPwTop"><label for="aPw">Password</label><button type="button" class="linkbtn small" id="aForgot">Forgot password?</button></div>
+  <div class="pwWrap"><input id="aPw" type="password" maxlength="72" autocomplete="current-password"><button type="button" class="pwEye" id="aEye" aria-label="Show password" aria-pressed="false">Show</button></div>
+  <p class="small muted" id="aPwHint" hidden style="margin:6px 0 0">At least 8 characters.</p>
+  <p class="aErr" id="aMsg" role="alert"></p>
+  <button type="submit" id="aGo" class="wide">Sign in</button>
+  <p class="aAlt" id="aAlt"><button type="button" class="linkbtn small" id="aLinkBtn">Email me a sign-in link instead</button></p>
+  <p class="small muted aLegal">By continuing you agree to Hearth's <a href="terms.html" target="_blank">terms</a> and <a href="privacy.html" target="_blank">privacy policy</a>. We never share your email.</p>
+ </form>
+ <div id="aDone" class="aDone" hidden><div class="aIcon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><h3 id="aDoneT">Check your email</h3><p id="aDoneP"></p><p class="small muted">It can take a minute. Check your spam folder too.</p><button type="button" class="ghost wide" id="aBack">Back to sign in</button></div>
+</div></div></div>
 <div class="ov" id="mov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" style="max-width:460px"><button class="x" type="button" id="mClose" aria-label="Close">×</button><form class="pad" id="mForm">
  <h3 id="mTitle">Your account</h3>
  <p class="small muted" id="mEmail"></p>
@@ -1286,32 +1305,51 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 /* ---------- backend: Supabase when configured, else this page's db, else this device ---------- */
 const COLS=['#d9774f','#7a5c8e','#4f8a83','#a8763e','#5a6f9c','#c9584a'];
 function needAuth(){if(mode==='supa'&&!session){openAuth();return true}return false}
-let aPw=true;
-function aMode(pw){aPw=pw;$('#aUsePw').setAttribute('aria-pressed',pw);$('#aUseLink').setAttribute('aria-pressed',!pw);$('#aPwBox').hidden=!pw;$('#aLinkNote').hidden=pw;$('#aNew').style.display=pw?'':'none';$('#aPw').required=pw;$('#aGo').textContent=pw?'Sign in':'Email me a link';$('#aMsg').textContent=''}
-$('#aUsePw').onclick=()=>aMode(true);$('#aUseLink').onclick=()=>aMode(false);
+let aTab='in';
 const NATIVE=!!window.Capacitor?.isNativePlatform?.();
-if(NATIVE){$('.seg').style.display='none'}
-function openAuth(){$('#aMsg').textContent='';aMode(NATIVE||aPw);$('#aov').hidden=false;$('#aEmail').focus()}
 const back=()=>NATIVE?'https://hearth-nyc.netlify.app/':location.origin+location.pathname;
-const authErr=m=>/invalid login/i.test(m)?'That email and password don\'t match. If you have only used email links so far, sign in with a link once and set a password in your account.':/not confirmed/i.test(m)?'Please confirm your email first: open the link we sent when you created your account.':/already registered|already exists/i.test(m)?'There is already an account with this email. Sign in instead, or use “Forgot your password?”.':m;
-$('#aNew').onclick=async()=>{const em=$('#aEmail').value.trim(),pw=$('#aPw').value;
- if(!$('#aEmail').checkValidity()||pw.length<8){$('#aMsg').textContent='Enter your email and a password of at least 8 characters.';return}
- $('#aMsg').textContent='Creating your account…';
- const r=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back()}});
- if(r.error){$('#aMsg').textContent=authErr(r.error.message);return}
- if(r.data.session){$('#aov').hidden=true;toast('Welcome to Hearth.');return}
- if(r.data.user&&!(r.data.user.identities||[]).length){$('#aMsg').textContent=authErr('already registered');return}
- $('#aMsg').textContent='Almost done: we sent one email to confirm your address. After that, you sign in with your password.'};
-$('#aForgot').onclick=async()=>{const em=$('#aEmail').value.trim();if(!$('#aEmail').checkValidity()||!em){$('#aMsg').textContent='Enter your email first.';$('#aEmail').focus();return}
- const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:back()});
- $('#aMsg').textContent=r.error?('Could not send the email: '+r.error.message):'Check your email for a link to choose a new password.'};
-$('#aClose').onclick=()=>$('#aov').hidden=true;
-$('#aov').addEventListener('click',e=>{if(e.target.id==='aov')$('#aov').hidden=true});
-$('#aForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim();
- if(aPw){$('#aMsg').textContent='Signing in…';const r=await SB.auth.signInWithPassword({email:em,password:$('#aPw').value});
-  if(r.error){$('#aMsg').textContent=authErr(r.error.message);return}$('#aPw').value='';$('#aov').hidden=true;toast('Signed in.');return}
- const r=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:back()}});
- $('#aMsg').textContent=r.error?('Could not send the link: '+r.error.message):'Check your email for a sign-in link.'});
+const emOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+function aErr(m,ok){const e=$('#aMsg');e.textContent=m;e.className='aErr'+(ok?' ok':'')}
+function aSet(tab){aTab=tab;const up=tab==='up';$('#aTabIn').setAttribute('aria-selected',!up);$('#aTabUp').setAttribute('aria-selected',up);
+ $('#aNameL').hidden=!up;$('#aForgot').hidden=up;$('#aPwHint').hidden=!up;$('#aPw').autocomplete=up?'new-password':'current-password';
+ $('#aGo').textContent=up?'Create account':'Sign in';$('#aGo').disabled=false;$('#aAlt').hidden=up||NATIVE;$('#aForm').hidden=false;$('#aDone').hidden=true;aErr('')}
+function aFocus(){const f=aTab==='up'&&!$('#aName').value?'#aName':!$('#aEmail').value?'#aEmail':'#aPw';$(f).focus()}
+function openAuth(){aSet(store('hadAcct')?'in':'up');if(!$('#aEmail').value&&store('lastEmail'))$('#aEmail').value=store('lastEmail');$('#aPw').value='';$('#aov').hidden=false;aFocus()}
+function aClose(){$('#aov').hidden=true;$('#aPw').value=''}
+function aDone(t,html){$('#aForm').hidden=true;$('.aTabs').hidden=true;$('#aDone').hidden=false;$('#aDoneT').textContent=t;$('#aDoneP').innerHTML=html;$('#aBack').focus()}
+const authErr=m=>/invalid login|invalid credentials/i.test(m)?'That email and password don\'t match. Try again, or tap “Forgot password?”.':/not confirmed/i.test(m)?'Confirm your email first: open the link we sent you, then sign in.':/rate limit|too many|security purposes/i.test(m)?'Too many tries. Wait a minute, then try again.':/weak|password should/i.test(m)?'Pick a stronger password: at least 8 characters, not a common one.':/fetch|network/i.test(m)?'Can\'t reach Hearth right now. Check your connection and try again.':m;
+$('#aTabIn').onclick=()=>{aSet('in');aFocus()};$('#aTabUp').onclick=()=>{aSet('up');aFocus()};
+$('#aEye').onclick=()=>{const p=$('#aPw'),show=p.type==='password';p.type=show?'text':'password';$('#aEye').textContent=show?'Hide':'Show';$('#aEye').setAttribute('aria-pressed',show);$('#aEye').setAttribute('aria-label',show?'Hide password':'Show password');p.focus()};
+$('#aBack').onclick=()=>{$('.aTabs').hidden=false;aSet('in');aFocus()};
+$('#aClose').onclick=aClose;
+$('#aov').addEventListener('click',e=>{if(e.target.id==='aov')aClose()});
+['#aName','#aEmail','#aPw'].forEach(x=>$(x).addEventListener('input',()=>{if($('#aMsg').textContent&&!$('#aMsg').classList.contains('ok'))aErr('')}));
+async function aEmailFirst(){const em=$('#aEmail').value.trim().toLowerCase();if(!emOk(em)){aErr('Enter your email address first.');$('#aEmail').focus();return null}return em}
+$('#aForgot').onclick=async()=>{const em=await aEmailFirst();if(!em)return;$('#aForgot').disabled=true;
+ const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:back()});$('#aForgot').disabled=false;
+ if(r.error)return aErr(authErr(r.error.message));store('lastEmail',em);aDone('Check your email',`We sent a link to reset your password to <b>${esc(em)}</b>.`)};
+$('#aLinkBtn').onclick=async()=>{const em=await aEmailFirst();if(!em)return;$('#aLinkBtn').disabled=true;
+ const r=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:back()}});$('#aLinkBtn').disabled=false;
+ if(r.error)return aErr(authErr(r.error.message));store('lastEmail',em);aDone('Check your email',`We sent a sign-in link to <b>${esc(em)}</b>. Open it on this device and you're in.`)};
+$('#aForm').addEventListener('submit',async e=>{e.preventDefault();const up=aTab==='up',nm=$('#aName').value.trim(),em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aPw').value;
+ if(up&&!nm){aErr('Add your name. It\'s how neighbors and buildings will see you.');return $('#aName').focus()}
+ if(!emOk(em)){aErr(em?'That email address doesn\'t look right.':'Enter your email address.');return $('#aEmail').focus()}
+ if(!pw){aErr('Enter your password.');return $('#aPw').focus()}
+ if(up&&pw.length<8){aErr('Use at least 8 characters for your password.');return $('#aPw').focus()}
+ const g=$('#aGo');g.disabled=true;g.textContent=up?'Creating your account…':'Signing in…';aErr('');
+ try{
+  if(up){const r=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back(),data:{display_name:nm}}});
+   if(r.error)throw r.error;
+   if(r.data.user&&!(r.data.user.identities||[]).length)throw new Error('already registered');
+   store('lastEmail',em);
+   if(r.data.session){aClose();toast(`Welcome to Hearth, ${nm}!`);return}
+   aDone('Confirm your email',`We sent a link to <b>${esc(em)}</b>. Open it to finish creating your account.`);return}
+  const r=await SB.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;
+  store('lastEmail',em);aClose();toast('You\'re signed in.')}
+ catch(err){const m=err.message||'';
+  if(/already registered|already exists/i.test(m)){aSet('in');$('#aEmail').value=em;aErr('You already have an account with this email. Enter your password to sign in.',true);$('#aPw').value='';$('#aPw').focus();return}
+  aErr(authErr(m))}
+ finally{if(!$('#aov').hidden&&!$('#aForm').hidden){g.disabled=false;g.textContent=aTab==='up'?'Create account':'Sign in'}}});
 $('#authBtn').onclick=()=>{if(!session)return openAuth();$('#mEmail').textContent='Signed in as '+(session.user.email||'');$('#mName').value=myProf?.display_name||'';$('#mMsg').textContent='';openAcct();$('#mName').focus()};
 function openAcct(){$('#mPw').value='';$('#mPwNote').textContent='Set a password to sign in without waiting for an email link.';$('#mPwMsg').textContent='';delReset();$('#mEmail').textContent='Signed in as '+(session?.user?.email||'');$('#mName').value=myProf?.display_name||'';$('#mov').hidden=false}
 $('#mPwSave').onclick=async()=>{const pw=$('#mPw').value;if(pw.length<8){$('#mPwMsg').textContent='Use at least 8 characters.';return}
@@ -1454,7 +1492,7 @@ async function connectSupabase(){const C=window.HEARTH_CONFIG;if(!C?.supabaseUrl
  mode='supa';live=true;for(const k in S)S[k]=[];
  $('#authBtn').hidden=false;$('#hNote').textContent='Recent rents shown in price checks are sample figures until enough leases close on Hearth. Neighborhoods, subway lines, places and NYPD data are real.';
  session=(await SB.auth.getSession()).data.session;
- SB.auth.onAuthStateChange((ev,s)=>{const was=session?.user?.id;session=s;if(s?.user?.id!==was){$('#aov').hidden=true;loadSB()}
+ SB.auth.onAuthStateChange((ev,s)=>{const was=session?.user?.id;session=s;if(s)store('hadAcct',1);if(s?.user?.id!==was){$('#aov').hidden=true;loadSB()}
   if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{openAcct();$('#mPwNote').textContent='Choose a new password for your account.';$('#mPw').focus()},300)});
  setPhotoMode();await loadSB();return true}
 (async()=>{try{

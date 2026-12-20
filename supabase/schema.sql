@@ -462,3 +462,13 @@ begin
 end $$;
 revoke execute on function public.mark_best_answer(uuid, uuid) from public, anon;
 grant execute on function public.mark_best_answer(uuid, uuid) to authenticated;
+
+-- ---------- New accounts take the name chosen at sign-up ----------
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, display_name)
+  values (new.id, coalesce(nullif(left(btrim(new.raw_user_meta_data->>'display_name'), 60), ''),
+                           nullif(split_part(new.email, '@', 1), ''), 'Neighbor'));
+  return new;
+end $$;
