@@ -179,6 +179,10 @@ form .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200p
 .view[hidden]{display:none}
 footer{background:#2b1a17;color:#f7ece6}
 footer a{color:var(--sun)}
+.seg{display:flex;gap:4px;background:#f3ebe4;border-radius:999px;padding:4px;margin:6px 0 14px}.seg button{flex:1;background:none;color:#5b463f;box-shadow:none;border-radius:999px;padding:7px 10px;font-weight:600}.seg button[aria-pressed=true]{background:#fff;color:#2e211d;box-shadow:0 1px 3px #0002}
+.linkbtn{background:none;border:0;box-shadow:none;padding:0;color:#b4462c;text-decoration:underline;font:inherit;cursor:pointer}
+.legal{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;padding-top:14px;border-top:1px solid #ffffff2a;font-size:14px}.legal a{color:#fff}
+.danger{margin-top:22px;padding-top:16px;border-top:1px solid #eadfd6}
 .foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-size:12px}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
 </style>
@@ -366,6 +370,7 @@ footer a{color:var(--sun)}
   <label class="check"><input type="checkbox" id="lC2" required>The rent shown is the real rent for this exact unit.</label>
   <label class="check"><input type="checkbox" id="lC3" required>The unit exists, is available, and can be toured before anyone pays anything.</label>
   <label class="check"><input type="checkbox" id="lC4" required>I understand a fake or misleading listing means permanent removal, recorded in the public trust ledger.</label>
+  <label class="check"><input type="checkbox" id="lC5" required>I've read and agree to the <a href="terms.html" target="_blank">terms of use</a>, including the fair housing rules.</label>
   <div class="btns"><button type="submit" id="lSubmit">Post listing</button><span class="small muted" id="lStatus"></span></div>
  </form>
  <div id="lMine" style="margin-top:24px"></div>
@@ -376,7 +381,7 @@ footer a{color:var(--sun)}
  <div><h3 style="color:#fff">Hearth</h3><p>New York apartments from the buildings themselves. No brokers, no broker fees, no bait.</p></div>
  <div><b>Renting safely</b><p class="small">Never pay a deposit before you tour. Never wire money or pay in gift cards. In NYC, application fees are capped at $20, and under the FARE Act renters don't pay for a broker the landlord hired.</p></div>
  <div><b>Emergencies</b><p class="small">If you are in danger, call 911. Report illegal rental fees or scams to NYC's Department of Consumer and Worker Protection through 311.</p></div>
-</div></footer>
+</div><div class="wrap legal"><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy policy</a><span>Hearth, New York City</span></div></footer>
 
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheet"></div></div>
 <div class="ov" id="rov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rTitle"><button class="x" type="button" id="rClose" aria-label="Close">×</button><form class="pad" id="rForm">
@@ -389,10 +394,14 @@ footer a{color:var(--sun)}
 </form></div></div>
 <div class="ov" id="aov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aTitle" style="max-width:460px"><button class="x" type="button" id="aClose" aria-label="Close">×</button><form class="pad" id="aForm">
  <h3 id="aTitle">Sign in to Hearth</h3>
- <p class="small muted">We'll email you a one-time sign-in link. No password, and we never share your address.</p>
+ <div class="seg" role="group" aria-label="How to sign in"><button type="button" id="aUsePw" aria-pressed="true">Password</button><button type="button" id="aUseLink" aria-pressed="false">Email me a link</button></div>
  <label>Email<input id="aEmail" type="email" required autocomplete="email" maxlength="120"></label>
- <div class="btns"><button type="submit">Email me a link</button></div>
+ <div id="aPwBox"><label>Password<input id="aPw" type="password" minlength="8" maxlength="72" autocomplete="current-password"></label>
+  <p class="small muted" style="margin:4px 0 0">At least 8 characters. <button type="button" class="linkbtn" id="aForgot">Forgot your password?</button></p></div>
+ <p class="small muted" id="aLinkNote" hidden>We'll email you a one-time sign-in link. No password needed.</p>
+ <div class="btns"><button type="submit" id="aGo">Sign in</button><button type="button" class="ghost" id="aNew">Create account</button></div>
  <p class="small" id="aMsg" role="status"></p>
+ <p class="small muted">By signing in you agree to the <a href="terms.html" target="_blank">terms of use</a> and <a href="privacy.html" target="_blank">privacy policy</a>. We never share your email address.</p>
 </form></div></div>
 <div class="ov" id="mov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" style="max-width:460px"><button class="x" type="button" id="mClose" aria-label="Close">×</button><form class="pad" id="mForm">
  <h3 id="mTitle">Your account</h3>
@@ -401,6 +410,12 @@ footer a{color:var(--sun)}
  <p class="small muted">This is the name neighbors see on your posts.</p>
  <div class="btns"><button type="submit">Save name</button><button type="button" class="ghost" id="mOut">Sign out</button></div>
  <p class="small" id="mMsg" role="status"></p>
+ <div class="danger" style="margin-top:14px;border:0;padding:0"><label>Password<input id="mPw" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <p class="small muted" id="mPwNote">Set a password to sign in without waiting for an email link.</p>
+  <div class="btns"><button type="button" class="ghost" id="mPwSave">Save password</button></div>
+  <p class="small" id="mPwMsg" role="status"></p></div>
+ <div class="danger"><b>Delete my account</b><p class="small muted">Removes your listings, photos, posts and reports for good. Moderation decisions already in the public ledger stay. See the <a href="privacy.html" target="_blank">privacy policy</a>.</p>
+  <div class="btns" id="mDelBox"><button type="button" class="warn" id="mDel">Delete my account</button></div></div>
 </form></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -872,13 +887,46 @@ heroArt();setMode(mapMode);route();loadSafety();setPhotoMode();
 /* ---------- backend: Supabase when configured, else this page's db, else this device ---------- */
 const COLS=['#d9774f','#7a5c8e','#4f8a83','#a8763e','#5a6f9c','#c9584a'];
 function needAuth(){if(mode==='supa'&&!session){openAuth();return true}return false}
-function openAuth(){$('#aMsg').textContent='';$('#aov').hidden=false;$('#aEmail').focus()}
+let aPw=true;
+function aMode(pw){aPw=pw;$('#aUsePw').setAttribute('aria-pressed',pw);$('#aUseLink').setAttribute('aria-pressed',!pw);$('#aPwBox').hidden=!pw;$('#aLinkNote').hidden=pw;$('#aNew').style.display=pw?'':'none';$('#aPw').required=pw;$('#aGo').textContent=pw?'Sign in':'Email me a link';$('#aMsg').textContent=''}
+$('#aUsePw').onclick=()=>aMode(true);$('#aUseLink').onclick=()=>aMode(false);
+function openAuth(){$('#aMsg').textContent='';aMode(aPw);$('#aov').hidden=false;$('#aEmail').focus()}
+const back=()=>location.origin+location.pathname;
+const authErr=m=>/invalid login/i.test(m)?'That email and password don\'t match. If you have only used email links so far, sign in with a link once and set a password in your account.':/not confirmed/i.test(m)?'Please confirm your email first: open the link we sent when you created your account.':/already registered|already exists/i.test(m)?'There is already an account with this email. Sign in instead, or use “Forgot your password?”.':m;
+$('#aNew').onclick=async()=>{const em=$('#aEmail').value.trim(),pw=$('#aPw').value;
+ if(!$('#aEmail').checkValidity()||pw.length<8){$('#aMsg').textContent='Enter your email and a password of at least 8 characters.';return}
+ $('#aMsg').textContent='Creating your account…';
+ const r=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back()}});
+ if(r.error){$('#aMsg').textContent=authErr(r.error.message);return}
+ if(r.data.session){$('#aov').hidden=true;toast('Welcome to Hearth.');return}
+ if(r.data.user&&!(r.data.user.identities||[]).length){$('#aMsg').textContent=authErr('already registered');return}
+ $('#aMsg').textContent='Almost done: we sent one email to confirm your address. After that, you sign in with your password.'};
+$('#aForgot').onclick=async()=>{const em=$('#aEmail').value.trim();if(!$('#aEmail').checkValidity()||!em){$('#aMsg').textContent='Enter your email first.';$('#aEmail').focus();return}
+ const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:back()});
+ $('#aMsg').textContent=r.error?('Could not send the email: '+r.error.message):'Check your email for a link to choose a new password.'};
 $('#aClose').onclick=()=>$('#aov').hidden=true;
 $('#aov').addEventListener('click',e=>{if(e.target.id==='aov')$('#aov').hidden=true});
 $('#aForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim();
- const r=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+ if(aPw){$('#aMsg').textContent='Signing in…';const r=await SB.auth.signInWithPassword({email:em,password:$('#aPw').value});
+  if(r.error){$('#aMsg').textContent=authErr(r.error.message);return}$('#aPw').value='';$('#aov').hidden=true;toast('Signed in.');return}
+ const r=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:back()}});
  $('#aMsg').textContent=r.error?('Could not send the link: '+r.error.message):'Check your email for a sign-in link.'});
-$('#authBtn').onclick=()=>{if(!session)return openAuth();$('#mEmail').textContent='Signed in as '+(session.user.email||'');$('#mName').value=myProf?.display_name||'';$('#mMsg').textContent='';$('#mov').hidden=false;$('#mName').focus()};
+$('#authBtn').onclick=()=>{if(!session)return openAuth();$('#mEmail').textContent='Signed in as '+(session.user.email||'');$('#mName').value=myProf?.display_name||'';$('#mMsg').textContent='';openAcct();$('#mName').focus()};
+function openAcct(){$('#mPw').value='';$('#mPwNote').textContent='Set a password to sign in without waiting for an email link.';$('#mPwMsg').textContent='';delReset();$('#mEmail').textContent='Signed in as '+(session?.user?.email||'');$('#mName').value=myProf?.display_name||'';$('#mov').hidden=false}
+$('#mPwSave').onclick=async()=>{const pw=$('#mPw').value;if(pw.length<8){$('#mPwMsg').textContent='Use at least 8 characters.';return}
+ $('#mPwMsg').textContent='Saving…';const r=await SB.auth.updateUser({password:pw});
+ if(r.error){$('#mPwMsg').textContent='Could not save your password: '+r.error.message;return}
+ $('#mPw').value='';$('#mPwMsg').textContent='Password saved. Next time, sign in with your email and this password.'};
+$('#mPw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mPwSave').click()}});
+function delReset(){$('#mDelBox').innerHTML='<button type="button" class="warn" id="mDel">Delete my account</button>';$('#mDel').onclick=delAsk}
+function delAsk(){$('#mDelBox').innerHTML='<span class="small" style="flex-basis:100%"><b>Are you sure?</b> This can\'t be undone.</span><button type="button" class="warn" id="mDelYes">Yes, delete everything</button><button type="button" class="ghost" id="mDelNo">Keep my account</button>';
+ $('#mDelNo').onclick=delReset;$('#mDelYes').onclick=delGo}
+async function delGo(){$('#mDelBox').innerHTML='<span class="small">Deleting…</span>';
+ try{const paths=S.listings.filter(l=>l.uid===session.user.id).flatMap(l=>l.photoPaths||[]);
+  if(paths.length){const st=await SB.storage.from('listing-photos').remove(paths);if(st.error)console.warn('photo files',st.error)}
+  const r=await SB.rpc('delete_my_account');if(r.error)throw r.error;
+  $('#mov').hidden=true;await SB.auth.signOut().catch(()=>{});toast('Your account and everything you posted have been deleted.')}
+ catch(e){delReset();$('#mMsg').textContent='Could not delete your account: '+(e.message||'please try again.')}}
 $('#mClose').onclick=()=>$('#mov').hidden=true;
 $('#mov').addEventListener('click',e=>{if(e.target.id==='mov')$('#mov').hidden=true});
 $('#mOut').onclick=async()=>{$('#mov').hidden=true;await SB.auth.signOut();toast('Signed out.')};
@@ -903,8 +951,8 @@ async function loadSB(){
   session?SB.from('listing_proofs').select('*'):none,
   SB.from('listing_photos').select('listing_id,path,position').order('position').limit(20000)]);
  const proofs=Object.fromEntries((pf.data||[]).map(x=>[x.listing_id,x]));
- const pics={};(ph.data||[]).forEach(x=>(pics[x.listing_id]??=[]).push(SB.storage.from('listing-photos').getPublicUrl(x.path).data.publicUrl));
- S.listings=(ls.data||[]).map(r=>({...mapL(r),photos:(pics[r.id]||[]).filter(u=>/^https:\/\//.test(u)),proof:proofs[r.id]?.proof_type||'',proofNo:proofs[r.id]?.proof_no||''}));
+ const pics={},paths={};(ph.data||[]).forEach(x=>{(pics[x.listing_id]??=[]).push(SB.storage.from('listing-photos').getPublicUrl(x.path).data.publicUrl);(paths[x.listing_id]??=[]).push(x.path)});
+ S.listings=(ls.data||[]).map(r=>({...mapL(r),photos:(pics[r.id]||[]).filter(u=>/^https:\/\//.test(u)),photoPaths:paths[r.id]||[],proof:proofs[r.id]?.proof_type||'',proofNo:proofs[r.id]?.proof_no||''}));
  S.reports=(rp.data||[]).map(r=>({listingId:r.listing_id,uid:r.reporter_id,reason:r.reason,note:r.note,at:Date.parse(r.created_at)}));
  S.confirms=(cf.data||[]).map(r=>({listingId:r.listing_id,uid:r.user_id,at:Date.parse(r.created_at)}));
  S.ledger=(lg.data||[]).map(r=>({listingId:r.listing_id,title:r.title,action:r.action,why:r.why,at:Date.parse(r.created_at)}));
@@ -927,7 +975,8 @@ async function connectSupabase(){const C=window.HEARTH_CONFIG;if(!C?.supabaseUrl
  mode='supa';live=true;for(const k in S)S[k]=[];
  $('#authBtn').hidden=false;$('#hNote').textContent='Recent rents shown in price checks are sample figures until enough leases close on Hearth. Neighborhoods, subway lines, places and NYPD data are real.';
  session=(await SB.auth.getSession()).data.session;
- SB.auth.onAuthStateChange((ev,s)=>{const was=session?.user?.id;session=s;if(s?.user?.id!==was){$('#aov').hidden=true;loadSB()}});
+ SB.auth.onAuthStateChange((ev,s)=>{const was=session?.user?.id;session=s;if(s?.user?.id!==was){$('#aov').hidden=true;loadSB()}
+  if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{openAcct();$('#mPwNote').textContent='Choose a new password for your account.';$('#mPw').focus()},300)});
  setPhotoMode();await loadSB();return true}
 (async()=>{try{
  if(await connectSupabase().catch(e=>{console.warn('Hearth backend unavailable',e);return false}))return;

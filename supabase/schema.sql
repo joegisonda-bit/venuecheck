@@ -251,3 +251,18 @@ create policy "poster uploads listing photos" on storage.objects for insert to a
     and exists (select 1 from public.listings l where l.id::text = (storage.foldername(name))[1] and l.owner_id = auth.uid() and l.status in ('pending','verified')));
 create policy "poster or moderator deletes listing photos" on storage.objects for delete to authenticated
   using (bucket_id = 'listing-photos' and (owner_id = auth.uid()::text or public.is_mod()));
+
+-- Privacy: who vouched for a listing is private (the count stays public),
+-- and people can delete their own account and everything tied to it.
+drop policy "confirmations are public" on public.confirmations;
+create policy "see own confirmations; moderators see all" on public.confirmations for select
+  using (user_id = auth.uid() or public.is_mod());
+
+create function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
