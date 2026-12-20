@@ -69,6 +69,21 @@ nav.scroll{display:flex;gap:4px;flex:1;scrollbar-width:none}
 nav a{flex:none;padding:10px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 nav a[aria-current=page]{background:var(--card);color:var(--deep)}
 .bar .btn{flex:none}
+[hidden]{display:none!important}
+.cb{position:relative;display:block}
+label>.cb{margin-top:5px;font-weight:400}
+.cb input{padding-right:36px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a7068' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
+.cb input:focus{cursor:text}
+.cbsel{position:absolute!important;left:14px;bottom:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
+.cb input.bad{border-color:var(--warn);box-shadow:0 0 0 3px var(--warnbg)}
+.cbl{position:absolute;z-index:30;left:0;min-width:100%;width:max-content;max-width:min(360px,calc(100vw - 32px));top:calc(100% + 4px);max-height:min(320px,50vh);overflow:auto;margin:0;padding:6px;list-style:none;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.16);font-weight:400;text-align:left}
+.cbl li{padding:9px 10px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap;font-size:16px;line-height:1.25}
+.cbl li[aria-selected=true],.cbl li:not(.cbg,.cbn):hover{background:var(--card)}
+.cbl li.cur{font-weight:700}
+.cbl .cbg{font:800 12px/1 "Nunito Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);cursor:default;padding:12px 10px 6px}
+.cbl .cbn{color:var(--muted);cursor:default}
+.cbl .cbb{color:var(--muted);font-size:14px;flex:none}
+.cbl mark{background:none;color:inherit;font-weight:800}
 @media(max-width:760px){.bar{flex-wrap:wrap}.bar .btn{margin-left:auto}nav.scroll{order:3;flex-basis:100%}}
 
 /* hero */
@@ -256,7 +271,7 @@ footer a{color:var(--sun)}
  <div class="bar">
   <a class="logo" href="#homes"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 14 15 4l11 10v12H4z" fill="#f2694b"/><path d="M15 25c-4-3-6.5-5-6.5-7.6a3.3 3.3 0 0 1 6.5-1 3.3 3.3 0 0 1 6.5 1C21.5 20 19 22 15 25z" fill="#fff"/></svg>Hearth</a>
   <nav class="scroll" aria-label="Sections">
-   <a href="#homes">Homes</a><a href="#history">Recent rents &amp; sales</a><a href="#safety">Safety</a><a href="#commute">Commute</a><a href="#nearby">Things to do</a><a href="#neighbors">Neighbors</a><a href="#trust">Report &amp; trust</a>
+   <a href="#homes">Homes</a><a href="#history">Rent history</a><a href="#safety">Safety</a><a href="#commute">Commute</a><a href="#nearby">Things to do</a><a href="#neighbors">Neighbors</a><a href="#trust">Trust</a>
   </nav>
   <a class="btn ghost" id="inboxBtn" href="#inbox" hidden>Inbox <span class="badge" id="inboxN" hidden></span></a><button type="button" class="ghost" id="authBtn" hidden>Sign in</button><a class="btn" href="#list">List your building</a>
  </div>
@@ -677,6 +692,58 @@ const BOROS=['Manhattan','Brooklyn','Queens','Bronx','Staten Island'];
 const BYB=BOROS.map(b=>[b,HOODS.filter(h=>h.boro===b).sort((x,y)=>x.name.localeCompare(y.name))]);
 const hoodOpts=(sel,all)=>(all!=null?`<option value="">${esc(all)}</option>`:'')+BYB.map(([b,hs])=>`<optgroup label="${b}">${hs.map(h=>`<option value="${h.id}"${h.id===sel?' selected':''}>${esc(h.name)}</option>`).join('')}</optgroup>`).join('');
 const hoodPick=(key,sel,all)=>`<label style="max-width:360px">Neighborhood<select data-pick="${key}">${hoodOpts(sel,all)}</select></label>`;
+/* ---------- type-to-search neighborhood picker ---------- */
+const ALIAS={lic:'lic',jh:'jackson hts',wburg:'billyburg wburg',bedstuy:'bedstuy bedford stuyvesant',ev:'east vill',uws:'uws',ues:'ues',les:'les',fidi:'fidi wall street',hk:'hells kitchen clinton',stuytown:'stuytown',mid:'midtown times square',hyards:'hudson yards',dtbklyn:'downtown bk',plg:'plg lefferts',ewburg:'east wburg',eny:'eny',gv:'the village nyu',wv:'the village',msh:'columbia',eharlem:'spanish harlem el barrio',mott:'south bronx',concourse:'yankee stadium',boropark:'boro park',flatiron:'nomad',gramercy:'union square',lincoln:'lincoln center',coopcity:'coop city',stgeorge:'saint george ferry',stalbans:'saint albans',crown:'crown hts',wh:'wash heights',bkheights:'bk heights',rockaway:'the rockaways',farrockaway:'the rockaways',harlem:'central harlem',slope:'park slope',gpt:'greenpoint'};
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-/]+/g,' ').replace(/[^a-z0-9 ]+/g,'').replace(/\s+/g,' ').trim();
+const VALD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+let cbN=0;
+const lev=(a,b,max)=>{if(Math.abs(a.length-b.length)>max)return max+1;let pr=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const cu=[i];let lo=i;for(let j=1;j<=b.length;j++){cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,cu[j])}if(lo>max)return max+1;pr=cu}return pr[b.length]};
+function combo(sel){if(!sel||sel.dataset.cb||sel.multiple)return;sel.dataset.cb='1';const id='cb'+(++cbN),isHood=!!sel.querySelector('optgroup[label="Manhattan"]');
+ const items=()=>[...sel.options].map((o,k)=>{const g=o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'',h=isHood?H[o.value]:null;
+  return{v:o.value,label:o.textContent,g,k,boro:h?.boro||'',n:norm(o.textContent),a:norm((isHood?ALIAS[o.value]||'':'')+(o.value.startsWith('b:')?' '+o.value.slice(2):''))}});
+ const box=document.createElement('span');box.className='cb';if(sel.style.width==='auto')box.style.width=sel.id==='mLayer'?'220px':'190px';
+ box.innerHTML=`<input type="text" id="${id}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}l" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${isHood?'Type a neighborhood or borough':'Type or pick'}"><ul class="cbl" id="${id}l" role="listbox" hidden></ul>`;
+ sel.before(box);box.append(sel);sel.classList.add('cbsel');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+ const inp=box.firstChild,ul=box.querySelector('ul');{const lb=sel.closest('label'),own=lb?[...lb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim():'';const al=sel.getAttribute('aria-label')||own;if(al)inp.setAttribute('aria-label',al)}
+ let shown=[],act=-1,typed=false,fuzzy=false;
+ const curLabel=()=>sel.selectedOptions[0]?.textContent||'';
+ const sync=()=>{if(document.activeElement!==inp)inp.value=curLabel()};
+ Object.defineProperty(sel,'value',{configurable:true,get(){return VALD.get.call(this)},set(v){VALD.set.call(this,v);sync()}});
+ sel.addEventListener('change',sync);sel.addEventListener('invalid',()=>{inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),2500)});
+ function match(q){const all=items();fuzzy=false;if(!q)return all.map(i=>({...i,s:0}));const c=q.replace(/ /g,'');
+  let r=all.map(i=>{const words=(i.n+' '+i.a).split(' ');let s=i.v.startsWith('b:')&&i.a.trim().startsWith(q)?0:i.n.startsWith(q)?0:words.some(w=>w.startsWith(q))?1:(i.n+i.a).replace(/ /g,'').includes(c)?2:norm(i.boro).startsWith(q)?3:-1;if(!i.v&&s>0)s=-1;return{...i,s}}).filter(i=>i.s>=0);
+  if(!r.length&&c.length>=3){const max=c.length>=7?2:1;fuzzy=true;
+   r=all.filter(i=>i.v).map(i=>{const cands=[i.n,...i.n.split(' '),...i.a.split(' ').filter(Boolean)].map(x=>x.replace(/ /g,''));const d=Math.min(...cands.map(x=>Math.min(lev(c,x.slice(0,c.length),max),lev(c,x,max))));return{...i,s:d}}).filter(i=>i.s<=max)}
+  return r.sort((a,b)=>a.s-b.s||a.k-b.k)}
+ const hl=(t,q)=>{if(!q||fuzzy)return esc(t);const n=norm(t),i=n.indexOf(q);return i<0||n.length!==t.length?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+ function draw(){const q=typed?norm(inp.value):'';shown=match(q);if(act>=shown.length)act=shown.length-1;let o=fuzzy?`<li class="cbg" role="presentation">Did you mean</li>`:'',g=null;
+  shown.forEach((i,k)=>{if(!q&&i.g!==g){g=i.g;if(g)o+=`<li class="cbg" role="presentation">${esc(g)}</li>`}
+   o+=`<li role="option" id="${id}o${k}" data-k="${k}" aria-selected="${k===act}"><span>${hl(i.label,q)}</span>${q&&i.boro?`<span class="cbb">${esc(i.boro)}</span>`:''}</li>`});
+  ul.innerHTML=shown.length?o:`<li class="cbn">No match for “${esc(inp.value.trim())}”.${isHood?' Try a borough, like Queens.':''}</li>`;
+  if(ul.hidden){const r=box.getBoundingClientRect(),W=Math.max(r.width,Math.min(360,innerWidth-32));ul.style.left=Math.max(16-r.left,Math.min(0,innerWidth-16-W-r.left))+'px'}
+  ul.hidden=false;inp.setAttribute('aria-expanded','true');
+  if(act>=0){inp.setAttribute('aria-activedescendant',id+'o'+act);ul.querySelector(`[data-k="${act}"]`)?.scrollIntoView({block:'nearest'})}else inp.removeAttribute('aria-activedescendant');
+  if(!q&&act<0){const cur=ul.querySelector(`[data-k="${shown.findIndex(i=>i.v===VALD.get.call(sel))}"]`);if(cur){cur.classList.add('cur');ul.scrollTop=cur.offsetTop-ul.clientHeight/3}}}
+ function close(){ul.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');act=-1;typed=false}
+ function pick(i){close();if(i&&i.v!==VALD.get.call(sel)){VALD.set.call(sel,i.v);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}inp.value=curLabel()}
+ inp.addEventListener('focus',()=>{typed=false;act=-1;draw();inp.select();requestAnimationFrame(()=>{if(!typed)inp.select()})});
+ inp.addEventListener('mousedown',e=>{if(document.activeElement===inp&&ul.hidden){e.preventDefault();typed=false;act=-1;draw();inp.select()}});
+ inp.addEventListener('input',()=>{typed=true;act=inp.value.trim()?0:-1;draw()});
+ inp.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(ul.hidden)draw();act=Math.max(0,Math.min(shown.length-1,act+(e.key==='ArrowDown'?1:-1)));draw()}
+  else if(e.key==='Enter'){if(!ul.hidden){e.preventDefault();pick(shown[act>=0?act:0]||null);if(inp.closest('.search'))$('#goSearch')?.click()}}
+  else if(e.key==='Escape'&&!ul.hidden){e.preventDefault();e.stopPropagation();close();inp.value=curLabel();inp.select()}
+  else if(e.key==='Tab'&&!ul.hidden&&typed&&inp.value.trim()&&shown.length)pick(shown[act>=0?act:0])});
+ inp.addEventListener('blur',()=>{if(ul.hidden)return;const q=norm(inp.value);
+  if(typed&&!q){const e=items().find(i=>!i.v);if(e)return pick(e)}
+  if(typed&&q&&shown.length&&(shown.length===1||shown[0].n===q||(fuzzy&&shown[0].s<(shown[1]?.s??9))))return pick(shown[0]);close();inp.value=curLabel()});
+ ul.addEventListener('mousedown',e=>e.preventDefault());
+ ul.addEventListener('click',e=>{const li=e.target.closest('[data-k]');if(li)pick(shown[+li.dataset.k])});
+ sync()}
+function setPick(cont,key,sel,all){const s=cont.querySelector('select[data-pick]');if(s){if(VALD.get.call(s)!==sel)s.value=sel;return}cont.innerHTML=hoodPick(key,sel,all);combo(cont.querySelector('select'))}
+const BOROPTS='<optgroup label="Whole borough">'+BOROS.map(b=>`<option value="b:${b}">All of ${b}</option>`).join('')+'</optgroup>';
+const inArea=(hood,a)=>!a||hood===a||(a.startsWith('b:')&&H[hood]?.boro===a.slice(2));
+const areaIn=a=>!a?'NYC':a.startsWith('b:')?a.slice(2):H[a]?.name||a;
 const PLACES=[['midtown','Midtown (Grand Central)',40.7527,-73.9772],['fidi','Financial District',40.7069,-74.0113],['hy','Hudson Yards',40.7539,-74.0021],['dtbk','Downtown Brooklyn',40.6929,-73.9903],['courtsq','Court Square, LIC',40.7471,-73.9456],['columbia','Columbia University',40.8075,-73.9626],['nyu','NYU, Washington Square',40.7308,-73.9973],['jfk','JFK Airport',40.6413,-73.7781],['lga','LaGuardia Airport',40.7769,-73.8740]].map(([id,name,lat,lng])=>({id,name,lat,lng,...PX(lat,lng)}));
 const P=Object.fromEntries(PLACES.map(p=>[p.id,p]));
 const BM=[.82,1,1.35,1.75];
@@ -802,9 +869,9 @@ function badges(l,t){let b=`<span class="tag">$0 broker fee</span>`;
  if(t.reports>0)b+=`<span class="tag w">${t.reports} report${t.reports>1?'s':''}</span>`;
  if(t.conf>0)b+=`<span class="tag n">${t.conf} toured &amp; confirmed real</span>`;return b}
 function renderHomes(){
- let a=visible().filter(({l,t})=>(!F.hood||l.hood===F.hood)&&(F.beds===''||(F.beds==='3'?l.beds>=3:l.beds==F.beds))&&(!F.max||l.rent<=+F.max)&&(!F.ver||t.verified));
+ let a=visible().filter(({l,t})=>inArea(l.hood,F.hood)&&(F.beds===''||(F.beds==='3'?l.beds>=3:l.beds==F.beds))&&(!F.max||l.rent<=+F.max)&&(!F.ver||t.verified));
  const so={new:(x,y)=>y.l.at-x.l.at,low:(x,y)=>x.l.rent-y.l.rent,high:(x,y)=>y.l.rent-x.l.rent,commute:(x,y)=>weekly(x.l.hood)-weekly(y.l.hood),trust:(x,y)=>y.t.conf-x.t.conf}[F.sort];a.sort(so);
- $('#resTitle').textContent=(F.hood?'Homes in '+H[F.hood].name:'Homes for rent');
+ $('#resTitle').textContent=(F.hood?'Homes in '+areaIn(F.hood):'Homes for rent');
  HA=a;drawMap();
  if($('#mArea').checked)a=a.filter(({l})=>inView(l));
  $('#resSub').textContent=a.length+' home'+(a.length===1?'':'s')+($('#mArea').checked?' in map view':'')+', all with no broker fee';
@@ -868,7 +935,7 @@ function initReal(){if(LM||!window.L)return;
  LG=L.layerGroup().addTo(LM);
  LM.on('moveend',()=>{if($('#mArea').checked)renderHomes()});LM.on('click',()=>{sel=null;drawMap()});
  fitReal(F.hood);drawMap()}
-function fitReal(hood){if(!LM)return;if(hood){const h=H[hood];LM.setView([h.lat,h.lng],15)}else LM.fitBounds(HOODS.map(h=>[h.lat,h.lng]),{padding:[30,30]})}
+function fitReal(hood){if(!LM)return;if(hood?.startsWith('b:'))return LM.fitBounds(HOODS.filter(h=>inArea(h.id,hood)).map(h=>[h.lat,h.lng]),{padding:[30,30]});if(hood){const h=H[hood];LM.setView([h.lat,h.lng],15)}else LM.fitBounds(HOODS.map(h=>[h.lat,h.lng]),{padding:[30,30]})}
 {const im=new Image();im.onload=()=>{if(window.L)initReal()};im.src='https://tile.openstreetmap.org/11/603/769.png'}
 function setVB(n){n.w=Math.min(2400,Math.max(120,n.w));n.h=n.w*ar();vb=n;drawMap();if($('#mArea').checked)renderHomes()}
 function zoom(f,cx,cy){const nw=vb.w*f;cx??=vb.x+vb.w/2;cy??=vb.y+vb.h/2;setVB({x:cx-(cx-vb.x)*f,y:cy-(cy-vb.y)*f,w:nw})}
@@ -940,7 +1007,7 @@ $('#rClose').onclick=rClose;$('#rCancel').onclick=rClose;
 /* ---------- history ---------- */
 let hHood='';
 function renderHistory(){
- $('#hChips').innerHTML=hoodPick('hh',hHood,'All neighborhoods');
+ setPick($('#hChips'),'hh',hHood,'All neighborhoods');
  const userRented=S.listings.filter(l=>l.rentedAt).map(l=>({addr:l.addr,hood:l.hood,beds:l.beds,type:'Rented',price:l.rent,dom:Math.max(1,Math.round((l.rentedAt-l.at)/DAY)),at:l.rentedAt,onHearth:true}));
  const all=[...userRented,...RECENT].filter(r=>!hHood||r.hood===hHood).sort((a,b)=>b.at-a.at);
  const rents=all.filter(r=>r.type==='Rented');
@@ -977,7 +1044,7 @@ const avgSaf=()=>{const v=HOODS.filter(h=>SAF[h.id]&&!SAF[h.id].loading).map(h=>
 const rangeL=()=>range?.a?fmtD(Date.parse(range.a.slice(0,10)+'T12:00'))+' to '+fmtD(Date.parse(range.b.slice(0,10)+'T12:00')):'this year to date';
 const SRC='<a href="https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243">NYPD complaint data on NYC Open Data</a>';
 function renderSafety(){
- $('#sChips').innerHTML=hoodPick('sh',sHood);
+ setPick($('#sChips'),'sh',sHood);
  const h=H[sHood],notes=S.posts.filter(p=>p.hood===h.id&&!p.parent).length;
  const ask=`<p class="small"><a href="#neighbors" data-ph="${h.id}">${notes?notes+' neighbor post'+(notes>1?'s':'')+' about '+esc(h.name):'Ask neighbors what living in '+esc(h.name)+' is like'}</a></p>`;
  if(safState!=='ok'){
@@ -1007,7 +1074,7 @@ $('#cPeak').onchange=e=>{CM.peak=e.target.checked;saveCM()};
 /* ---------- nearby ---------- */
 let nHood=H[store('nHood')]?store('nHood'):'astoria',nKind='';
 function renderNearby(){
- $('#nHoods').innerHTML=hoodPick('nh',nHood);
+ setPick($('#nHoods'),'nh',nHood);
  $('#nKinds').innerHTML=[['','Everything'],...KINDS.map(k=>[k,k])].map(([k,n])=>`<button type="button" data-nk="${esc(k)}" aria-pressed="${nKind===k}">${esc(n)}</button>`).join('');
  const h=H[nHood],list=todo(h).filter(p=>!nKind||p[1]===nKind);
  $('#nOut').innerHTML=`<div class="panel"><h3>${esc(h.name)}, ${esc(h.boro)}</h3><p>${esc(h.blurb)}</p>${list.map(p=>`<div class="place"><span><b>${esc(p[0])}</b><br><span class="small muted">${esc(p[1])}</span></span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p[0].replace(/ \(.*\)/,'')+(TODO[h.id]?', ':' near ')+h.name+', '+h.boro+', NY')}">Map</a></div>`).join('')||'<p class="muted">Nothing in this category yet.</p>'}</div>
@@ -1018,7 +1085,7 @@ let pF='',pTab='latest',pKind='',pQ='',pOpen=null,pShow=30;
 const mapP=r=>({id:r.id,hood:r.hood,kind:r.kind,text:r.body,uid:r.user_id,name:r.profiles?.display_name||'',at:Date.parse(r.created_at),parent:r.parent_id||null,lives:!!r.lives_here,answer:r.answer_id||null});
 async function fetchLikes(){const r=await SB.from('post_likes').select('post_id,user_id').limit(50000);return r.error?S.likes:(r.data||[]).map(x=>({id:x.post_id+'__'+x.user_id,post:x.post_id,uid:x.user_id}))}
 async function loadPosts(){if(mode!=='supa')return;
- const [ps,lk]=await Promise.all([SB.from('posts').select('*,profiles(display_name)').order('created_at',{ascending:false}).limit(3000),fetchLikes()]);
+ const [ps,lk]=await Promise.all([SB.from('posts').select('*,profiles!posts_user_id_fkey(display_name)').order('created_at',{ascending:false}).limit(3000),fetchLikes()]);
  if(!ps.error)S.posts=(ps.data||[]).map(mapP);S.likes=lk;renderNeighbors()}
 const tAgo=t=>{const s=(Date.now()-t)/1e3;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':s<604800?Math.floor(s/86400)+'d':new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',...(Date.now()-t>300*DAY?{year:'numeric'}:{})})};
 const AVC=["#c4613b","#6d4f85","#2f7a72","#94652c","#4a5f92","#b2473c","#3d7a4a"];
@@ -1063,7 +1130,7 @@ function pLeaders(X){const pts={},nmOf={},best={};
 function pAvatar(){const n=mode==='supa'?(session?(myProf?.display_name||'You'):'?'):'You';$('#pAv').outerHTML=avHTML(me,n).replace('class="av ','id="pAv" class="av ');
  const h=H[$('#pHood').value];$('#pLive').parentElement.lastChild.textContent=' I live in '+(h?.name||'this neighborhood')}
 async function renderNeighbors(){
- $('#pFilter').innerHTML=hoodPick('pf',pF,'All of NYC');
+ setPick($('#pFilter'),'pf',pF,'All of NYC');
  $('#pKinds').innerHTML=[['','Everything'],['Question','Questions'],['Tip','Tips'],['Heads-up','Heads-ups'],['Roommate','Roommates']].map(([k,n])=>`<button type="button" data-pk="${k}" aria-pressed="${pKind===k}">${n}</button>`).join('');
  $$('#pTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.ptab===pTab));
  pAvatar();
@@ -1172,9 +1239,10 @@ function render(){renderHomes();renderHistory();renderSafety();renderCommute();r
 const opts=hoodOpts('');
 document.addEventListener('change',e=>{const k=e.target.dataset?.pick;if(!k)return;const v=e.target.value;
  if(k==='hh'){hHood=v;renderHistory()}else if(k==='sh'){sHood=v;store('sHood',v);if(safState==='ok'&&(!SAF[v]||SAF[v].loading))hoodSaf(H[v]).then(r=>{SAF[v]=r;renderSafety()}).catch(()=>{});renderSafety()}else if(k==='nh'){nHood=v;store('nHood',v);renderNearby()}else if(k==='pf'){pF=v;pShow=30;if(v)$('#pHood').value=v;renderNeighbors()}});
-$('#fHood').insertAdjacentHTML('beforeend',opts);$('#alHood').insertAdjacentHTML('beforeend',opts);$('#lHood').innerHTML=opts;$('#pHood').innerHTML='<option value="">Pick a neighborhood…</option>'+opts;
-const readF=()=>{const was=F.hood;F.hood=$('#fHood').value;if(F.hood!==was){if(F.hood){const h=H[F.hood];vb=fitBox((h.x-1.6)*K,(h.y-1.6)*K,(h.x+1.6)*K,(h.y+1.6)*K)}else vb=fitAll();fitReal(F.hood)}F.beds=$('#fBeds').value;F.max=$('#fMax').value;F.ver=$('#fVer').checked;F.sort=$('#fSort').value;renderHomes()};
+$('#fHood').insertAdjacentHTML('beforeend',BOROPTS+opts);$('#alHood').insertAdjacentHTML('beforeend',BOROPTS+opts);$('#lHood').innerHTML=opts;$('#pHood').innerHTML='<option value="">Pick a neighborhood…</option>'+opts;$$('select').forEach(combo);
+const readF=()=>{const was=F.hood;F.hood=$('#fHood').value;if(F.hood!==was){if(F.hood.startsWith('b:')){const [x0,y0,x1,y1]=ext(HOODS.filter(h=>inArea(h.id,F.hood)));vb=fitBox((x0-1.2)*K,(y0-1.2)*K,(x1+1.2)*K,(y1+1.2)*K)}else if(F.hood){const h=H[F.hood];vb=fitBox((h.x-1.6)*K,(h.y-1.6)*K,(h.x+1.6)*K,(h.y+1.6)*K)}else vb=fitAll();fitReal(F.hood)}F.beds=$('#fBeds').value;F.max=$('#fMax').value;F.ver=$('#fVer').checked;F.sort=$('#fSort').value;renderHomes()};
 ['#fHood','#fBeds','#fMax','#fVer','#fSort'].forEach(s=>$(s).addEventListener('input',readF));
+$('#fMax').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#goSearch').click()}});
 $('#goSearch').onclick=()=>{readF();$('#resTitle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
  if(d.id)return detail(d.id);
@@ -1269,7 +1337,7 @@ $('#mForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#m
  $('#mov').hidden=true;toast('Saved. Neighbors now see you as '+n+'.');await loadSB()});
 /* ---------- renter alerts (waitlist) ---------- */
 let AL=[],WL={};
-const alMatch=(a,l)=>(!a.hood||l.hood===a.hood)&&(!a.max_rent||l.rent<=a.max_rent)&&(a.min_beds==null||l.beds>=a.min_beds);
+const alMatch=(a,l)=>inArea(l.hood,a.hood)&&(!a.max_rent||l.rent<=a.max_rent)&&(a.min_beds==null||l.beds>=a.min_beds);
 async function loadAlerts(){if(mode!=='supa')return;
  const [w,a]=await Promise.all([SB.rpc('waitlist_counts'),session?SB.from('alerts').select('*').order('created_at'):{data:[]}]);
  WL=Object.fromEntries((w.data||[]).map(x=>[x.hood,+x.renters]));AL=a.data||[];renderAlerts()}
@@ -1279,10 +1347,10 @@ function renderAlerts(){const box=$('#alertBox');if(!box)return;
  $('#wlCount').textContent=tot?`${tot} renter${tot===1?' is':'s are'} already waiting.`:'';
  const live=visible().map(x=>x.l);
  $('#myAlerts').innerHTML=AL.length?'<h4 style="margin:18px 0 4px">Your saved searches</h4>'+AL.map(a=>{const all=live.filter(l=>alMatch(a,l)),nw=all.filter(l=>l.at>Date.parse(a.seen_at)).length;
-  const lbl=[a.hood?H[a.hood]?.name:'Anywhere',a.min_beds==null?'':(a.min_beds?a.min_beds+'+ bedrooms':'Studio or more'),a.max_rent?'up to '+money(a.max_rent):''].filter(Boolean).join(' · ');
+  const lbl=[a.hood?areaIn(a.hood):'Anywhere',a.min_beds==null?'':(a.min_beds?a.min_beds+'+ bedrooms':'Studio or more'),a.max_rent?'up to '+money(a.max_rent):''].filter(Boolean).join(' · ');
   return `<div class="place"><span><b>${esc(lbl)}</b><br><span class="small ${nw?'':'muted'}">${nw?`<span class="badge">${nw} new</span> `:''}${all.length} home${all.length===1?'':'s'} match now</span></span><span class="btns" style="margin:0"><button type="button" class="ghost" data-alshow="${esc(a.id)}">Show</button><button type="button" class="ghost" data-aldel="${esc(a.id)}" aria-label="Remove this search">Remove</button></span></div>`}).join(''):'';
  const rows=Object.entries(WL).filter(([h])=>H[h]).sort((a,b)=>b[1]-a[1]);
- $('#wlOwners').innerHTML=tot?`<div class="panel" style="margin:16px 0"><b>${tot} renter${tot===1?' is':'s are'} waiting for homes on Hearth.</b>${rows.length?`<div class="tags" style="margin-top:10px">${rows.map(([h,n])=>`<span class="tag">${esc(H[h].name)}: ${n}</span>`).join('')}${WL.any?`<span class="tag n">Anywhere: ${WL.any}</span>`:''}</div>`:''}<p class="small muted" style="margin:10px 0 0">They saved a search and see new matching homes the moment they're posted.</p></div>`:''}
+ $('#wlOwners').innerHTML=tot?`<div class="panel" style="margin:16px 0"><b>${tot} renter${tot===1?' is':'s are'} waiting for homes on Hearth.</b>${rows.length?`<div class="tags" style="margin-top:10px">${rows.map(([h,n])=>`<span class="tag">${esc(areaIn(h))}: ${n}</span>`).join('')}${WL.any?`<span class="tag n">Anywhere: ${WL.any}</span>`:''}</div>`:''}<p class="small muted" style="margin:10px 0 0">They saved a search and see new matching homes the moment they're posted.</p></div>`:''}
 $('#alSave').onclick=async()=>{if(needAuth())return;const mx=$('#alMax').value?Math.round(+$('#alMax').value):null;
  if(mx!=null&&(mx<300||mx>50000)){$('#alMsg').textContent='Enter a max rent between $300 and $50,000.';return}
  const r=await SB.from('alerts').insert({hood:$('#alHood').value||null,max_rent:mx,min_beds:$('#alBeds').value===''?null:+$('#alBeds').value});
@@ -1356,7 +1424,7 @@ async function loadSB(){
   session?SB.from('reports').select('*').limit(5000):none,
   SB.from('confirmations').select('*').limit(10000),
   SB.from('ledger').select('*').order('created_at',{ascending:false}).limit(1000),
-  SB.from('posts').select('*,profiles(display_name)').order('created_at',{ascending:false}).limit(3000),
+  SB.from('posts').select('*,profiles!posts_user_id_fkey(display_name)').order('created_at',{ascending:false}).limit(3000),
   session?SB.from('listing_proofs').select('*'):none,
   SB.from('listing_photos').select('listing_id,path,position').order('position').limit(20000)]);
  const proofs=Object.fromEntries((pf.data||[]).map(x=>[x.listing_id,x]));
