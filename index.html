@@ -206,8 +206,38 @@ form .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200p
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:18px 0}
 .steps div{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
 .steps b{font:700 19px Outfit,sans-serif;display:block;margin-bottom:4px}
-.post{padding:14px 0;border-bottom:1px solid var(--line)}
-.post .who{font-size:14px;color:var(--muted)}
+.nb{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.nbSide{display:grid;gap:16px;position:sticky;top:84px}
+@media (max-width:900px){.nb{grid-template-columns:1fr}.nbSide{position:static;order:-1}.nbSide .panel:nth-child(n+2){display:none}.nbSide .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.nbSide .chips button{flex:none}.tabs button{font-size:15px;padding:0 6px;white-space:nowrap}}
+.cmp{padding:16px}.cmpRow{display:flex;gap:12px}
+.cmp textarea{border:0;padding:8px 0;font-size:18px;resize:vertical;min-height:72px;background:transparent}
+.cmp textarea:focus-visible{outline:none}.cmp:focus-within{outline:3px solid var(--teal);outline-offset:1px}
+.cmpBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.cmpBar select{width:auto;flex:1 1 150px;min-height:40px;padding:6px 10px}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 16px Outfit,sans-serif;color:#fff;background:var(--teal)}
+.av.s{width:34px;height:34px;font-size:14px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:18px 0 0}
+.tabs button{flex:1;background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;justify-content:center;min-height:48px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.post{display:flex;gap:12px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.post .pb{flex:1;min-width:0}
+.ph1{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:15px}
+.ph1 .t{color:var(--muted);font-size:14px}
+.live{font-size:12px;font-weight:700;color:var(--teal);background:var(--tealbg);padding:2px 8px;border-radius:999px}
+.ptx{margin:6px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0 -10px}
+.acts button,.acts a{background:none;border:0;color:var(--muted);font-weight:600;font-size:14px;min-height:36px;padding:0 10px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.acts button:hover,.acts a:hover{background:var(--card);color:var(--ink)}
+.acts button[aria-pressed=true]{color:var(--teal)}
+.acts svg{width:18px;height:18px}
+.thr{margin-top:10px;border-left:2px solid var(--line);padding-left:12px}
+.thr .post{padding:12px 0}
+.best{background:var(--tealbg);border-radius:14px;padding:12px!important;border:0!important;margin-bottom:6px}
+.bestTag{font-size:12px;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.04em}
+.rbox{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:10px 0}
+.rbox textarea{flex:1 1 240px;min-height:44px;resize:vertical}
+.rules{margin:0;padding-left:18px}.rules li{margin:4px 0}
+.ldr{display:flex;align-items:center;gap:10px;padding:8px 0}
 .view[hidden]{display:none}
 footer{background:#2b1a17;color:#f7ece6}
 footer a{color:var(--sun)}
@@ -349,15 +379,24 @@ footer a{color:var(--sun)}
 <!-- NEIGHBORS -->
 <div class="view band" id="v-neighbors" hidden><div class="wrap">
  <h2>Ask the people who already live there</h2>
- <p class="muted" style="max-width:62ch">Questions, tips about buildings and blocks, and roommate searches. Be kind, be honest, and never share anyone's unit number.</p>
- <div class="cols">
-  <form class="panel" id="pForm">
-   <h3>Start a conversation</h3>
-   <div class="fg"><label>Neighborhood<select id="pHood"></select></label><label>Kind<select id="pKind"><option value="Question">Question</option><option value="Tip">Tip</option><option value="Roommate">Looking for a roommate</option></select></label></div>
-   <label>Your message<textarea id="pText" maxlength="600" placeholder="Anyone live near Ditmars? How loud is the N train at night?"></textarea></label>
-   <div class="btns"><button type="submit">Post</button></div>
-  </form>
-  <div class="panel"><div class="chips" id="pFilter"></div><div id="pList"></div></div>
+ <p class="muted" style="max-width:66ch">Real questions, real answers from New Yorkers. Ask about a block, a building, the noise, the commute, anything. People who live in the neighborhood are marked, and the person who asked picks the best answer.</p>
+ <div class="nb">
+  <div class="nbMain">
+   <form class="panel cmp" id="pForm">
+    <div class="cmpRow"><span class="av" id="pAv" aria-hidden="true"></span>
+     <div style="flex:1;min-width:0"><label class="sr" for="pText">Your post</label><textarea id="pText" maxlength="1000" rows="3" placeholder="Ask your future neighbors something specific: “Is the 7 train loud at night near 46th St?”"></textarea>
+      <div class="cmpBar"><label class="sr" for="pHood">Neighborhood</label><select id="pHood"></select><label class="sr" for="pKind">Kind of post</label><select id="pKind"><option value="Question">Question</option><option value="Tip">Tip</option><option value="Heads-up">Heads-up</option><option value="Roommate">Roommate search</option></select></div>
+      <div class="cmpBar"><label class="check" style="margin:0"><input type="checkbox" id="pLive"> I live in this neighborhood</label><span class="small muted" id="pCount" style="margin-left:auto">0 / 1000</span><button type="submit" id="pGo">Post</button></div>
+     </div></div>
+   </form>
+   <div class="tabs" role="tablist" id="pTabs"><button type="button" role="tab" data-ptab="latest">Latest</button><button type="button" role="tab" data-ptab="top">Most helpful</button><button type="button" role="tab" data-ptab="open">Unanswered</button></div>
+   <div id="pList" aria-live="polite"></div>
+  </div>
+  <aside class="nbSide">
+   <div class="panel"><label>Search conversations<input type="search" id="pQ" placeholder="laundry, noise, landlord…"></label><div id="pFilter" style="margin-top:12px"></div><div class="chips" id="pKinds" style="margin:12px 0 0"></div></div>
+   <div class="panel"><h3 style="font-size:18px">Most helpful neighbors</h3><div id="pLeaders"></div></div>
+   <div class="panel small"><h3 style="font-size:18px">House rules</h3><ul class="rules"><li>Be specific and kind. Answer what was asked.</li><li>Only tick “I live here” if you do.</li><li>No unit numbers, full names or private details.</li><li>Brokers and paid promotion get removed.</li><li>Never pay anyone you met here before seeing a place.</li></ul></div>
+  </aside>
  </div>
 </div></div>
 
@@ -501,13 +540,146 @@ const HOODS=[
  ['uws','Upper West Side','Manhattan',40.7870,-73.9754,3700,['Amsterdam Ave','W 86th St','Columbus Ave'],'Between Central Park and Riverside Park, with prewar buildings and great schools.',['1','2','3','B','C']],
  ['harlem','Harlem','Manhattan',40.8116,-73.9465,2700,['Malcolm X Blvd','W 125th St','Frederick Douglass Blvd'],'Historic brownstones, the Apollo and fast express trains downtown.',['2','3','A','B','C','D']],
  ['wh','Washington Heights','Manhattan',40.8417,-73.9394,2300,['St Nicholas Ave','Fort Washington Ave','W 181st St'],'Hilltop parks, the Cloisters and some of Manhattan\'s roomiest rents.',['A','1']],
- ['mott','Mott Haven','Bronx',40.8091,-73.9229,2300,['Alexander Ave','E 138th St','Willis Ave'],'Fast-changing waterfront neighborhood one stop from Harlem.',['4','5','6']]
+ ['mott','Mott Haven','Bronx',40.8091,-73.9229,2300,['Alexander Ave','E 138th St','Willis Ave'],'Fast-changing waterfront neighborhood one stop from Harlem.',['4','5','6']],
+ ["fidi", "Financial District", "Manhattan", 40.7075, -74.009, 4300, [], "Historic streets, waterfront parks and almost every subway line at your door.", ["2", "3", "4", "5", "A", "C", "J", "Z", "R", "W"]],
+ ["bpc", "Battery Park City", "Manhattan", 40.7116, -74.016, 4800, [], "Quiet riverside towers with esplanade parks and sunsets over the Hudson.", ["1", "2", "3", "A", "C", "E", "R", "W"]],
+ ["tribeca", "Tribeca", "Manhattan", 40.7163, -74.0086, 6500, [], "Cobblestone blocks and converted lofts, among the priciest in the city.", ["1", "2", "3", "A", "C", "E"]],
+ ["soho", "SoHo", "Manhattan", 40.7233, -74.003, 5200, [], "Cast-iron buildings, galleries and flagship shopping.", ["C", "E", "R", "W", "6"]],
+ ["chinatown", "Chinatown", "Manhattan", 40.7158, -73.997, 3000, [], "Dumplings, bakeries and some of the lowest rents below 14th Street.", ["B", "D", "N", "Q", "R", "W", "J", "Z", "6"]],
+ ["les", "Lower East Side", "Manhattan", 40.715, -73.9843, 3600, [], "Tenement walk-ups, galleries, bars and late-night food.", ["F", "J", "M", "Z"]],
+ ["twobridges", "Two Bridges", "Manhattan", 40.7108, -73.9945, 3000, [], "Tucked between the Manhattan and Brooklyn bridges on the East River.", ["F"]],
+ ["nolita", "Nolita", "Manhattan", 40.723, -73.9955, 4500, [], "Boutiques, cafés and old Little Italy on narrow streets.", ["6", "J", "Z", "B", "D", "F", "M"]],
+ ["gv", "Greenwich Village", "Manhattan", 40.7336, -73.999, 4700, [], "Washington Square, brownstone lanes and NYU.", ["A", "B", "C", "D", "E", "F", "M", "1"]],
+ ["wv", "West Village", "Manhattan", 40.7358, -74.0036, 5200, [], "Crooked tree-lined streets, cafés and Hudson River Park.", ["1", "A", "C", "E", "L"]],
+ ["chelsea", "Chelsea", "Manhattan", 40.7465, -74.0014, 4600, [], "Galleries, the High Line and Chelsea Market.", ["1", "A", "C", "E", "F", "M", "L"]],
+ ["flatiron", "Flatiron", "Manhattan", 40.7411, -73.9897, 4800, [], "Madison Square Park and a central spot between downtown and Midtown.", ["N", "R", "W", "6", "F", "M"]],
+ ["gramercy", "Gramercy", "Manhattan", 40.7368, -73.9845, 4200, [], "Quiet, leafy blocks around Gramercy Park.", ["6", "L"]],
+ ["stuytown", "Stuyvesant Town", "Manhattan", 40.7316, -73.9778, 4200, [], "A large complex of lawns and playgrounds near the East River.", ["L"]],
+ ["murrayhill", "Murray Hill", "Manhattan", 40.7479, -73.9757, 3800, [], "Doorman buildings and a short walk to Grand Central.", ["4", "5", "6", "7", "S"]],
+ ["kips", "Kips Bay", "Manhattan", 40.742, -73.98, 3800, [], "High-rises near the hospitals and the East River greenway.", ["6"]],
+ ["mid", "Midtown", "Manhattan", 40.7549, -73.984, 4300, [], "The center of everything, with nearly every train nearby.", ["1", "2", "3", "7", "B", "D", "F", "M", "N", "Q", "R", "W", "S"]],
+ ["hk", "Hell's Kitchen", "Manhattan", 40.7638, -73.9918, 4200, [], "Restaurant Row, theaters and Hudson River Park.", ["A", "C", "E", "1", "2", "3", "7", "N", "Q", "R", "W"]],
+ ["hyards", "Hudson Yards", "Manhattan", 40.754, -74.001, 5500, [], "New towers, the High Line and the Vessel on the far West Side.", ["7"]],
+ ["turtle", "Turtle Bay", "Manhattan", 40.753, -73.968, 3900, [], "Quiet side streets near the UN and Grand Central.", ["4", "5", "6", "7", "E", "M"]],
+ ["ues", "Upper East Side", "Manhattan", 40.7736, -73.9566, 3600, [], "Museum Mile, Central Park and walk-up value toward the river.", ["4", "5", "6", "Q"]],
+ ["yorkville", "Yorkville", "Manhattan", 40.7763, -73.9493, 3200, [], "Carl Schurz Park and some of the best-value apartments on the Upper East Side.", ["Q", "4", "5", "6"]],
+ ["lincoln", "Lincoln Square", "Manhattan", 40.774, -73.985, 4600, [], "Lincoln Center at your door and Central Park a block away.", ["1", "2", "3", "A", "B", "C", "D"]],
+ ["msh", "Morningside Heights", "Manhattan", 40.809, -73.962, 3200, [], "Columbia University, Riverside Park and a calm academic feel.", ["1"]],
+ ["eharlem", "East Harlem", "Manhattan", 40.7957, -73.9389, 2600, [], "El Barrio: murals, Puerto Rican and Mexican food, and fast Lexington Ave trains.", ["4", "5", "6"]],
+ ["hamilton", "Hamilton Heights", "Manhattan", 40.8241, -73.949, 2500, [], "Landmark rowhouses, City College and Riverbank State Park.", ["1", "A", "B", "C", "D"]],
+ ["inwood", "Inwood", "Manhattan", 40.8677, -73.9212, 2200, [], "Manhattan's last natural forest and some of its lowest rents.", ["A", "1"]],
+ ["rooseveltisl", "Roosevelt Island", "Manhattan", 40.7615, -73.95, 3500, [], "A car-light island with the tram, river views and Cornell Tech.", ["F"]],
+ ["dumbo", "DUMBO", "Brooklyn", 40.7033, -73.9881, 5000, [], "Cobblestones, converted warehouses and Brooklyn Bridge Park.", ["F", "A", "C"]],
+ ["bkheights", "Brooklyn Heights", "Brooklyn", 40.696, -73.9936, 3800, [], "The Promenade, landmark brownstones and an easy hop to Manhattan.", ["2", "3", "4", "5", "R", "A", "C"]],
+ ["dtbklyn", "Downtown Brooklyn", "Brooklyn", 40.6925, -73.9877, 4200, [], "New towers, shopping and a dozen subway lines.", ["2", "3", "4", "5", "A", "C", "F", "R", "B", "Q"]],
+ ["fortgreene", "Fort Greene", "Brooklyn", 40.689, -73.974, 3600, [], "Fort Greene Park, BAM and stately brownstones.", ["C", "G", "B", "Q", "R", "2", "3", "4", "5"]],
+ ["clinton", "Clinton Hill", "Brooklyn", 40.688, -73.966, 3300, [], "Mansion-lined avenues and Pratt Institute's sculpture garden.", ["C", "G"]],
+ ["boerum", "Boerum Hill", "Brooklyn", 40.6858, -73.984, 3700, [], "Brownstones near Atlantic Avenue's shops and restaurants.", ["A", "C", "G", "F", "2", "3", "4", "5"]],
+ ["cobble", "Cobble Hill", "Brooklyn", 40.6862, -73.996, 3800, [], "Brownstones, Court Street shops and a small-village feel.", ["F", "G"]],
+ ["carroll", "Carroll Gardens", "Brooklyn", 40.6795, -73.9991, 3600, [], "Deep front gardens, Italian bakeries and Smith Street restaurants.", ["F", "G"]],
+ ["redhook", "Red Hook", "Brooklyn", 40.675, -74.01, 2900, [], "A waterfront neighborhood with no subway, reached by bus and the NYC Ferry.", []],
+ ["gowanus", "Gowanus", "Brooklyn", 40.673, -73.99, 3500, [], "Canal-side lofts and new towers, with bars and climbing gyms.", ["F", "G", "R"]],
+ ["prospectheights", "Prospect Heights", "Brooklyn", 40.6775, -73.9692, 3500, [], "Beside Prospect Park, the Brooklyn Museum and Vanderbilt Ave restaurants.", ["2", "3", "B", "Q"]],
+ ["windsor", "Windsor Terrace", "Brooklyn", 40.654, -73.976, 2800, [], "Small-town feel between Prospect Park and Green-Wood Cemetery.", ["F", "G"]],
+ ["sunsetpark", "Sunset Park", "Brooklyn", 40.6455, -74.0124, 2400, [], "A hilltop park with skyline views, Industry City, and Chinese and Latin food.", ["D", "N", "R"]],
+ ["bayridge", "Bay Ridge", "Brooklyn", 40.6262, -74.03, 2300, [], "Shore Road promenade, Verrazzano views and a busy main street.", ["R"]],
+ ["dyker", "Dyker Heights", "Brooklyn", 40.62, -74.012, 2200, [], "Quiet streets of houses famous for their holiday lights.", ["D"]],
+ ["bensonhurst", "Bensonhurst", "Brooklyn", 40.602, -73.996, 2100, [], "Italian and Chinese food along 18th Avenue and 86th Street.", ["D", "N"]],
+ ["gravesend", "Gravesend", "Brooklyn", 40.597, -73.974, 2000, [], "Quiet residential blocks between Bensonhurst and Coney Island.", ["F", "N"]],
+ ["sheepshead", "Sheepshead Bay", "Brooklyn", 40.587, -73.954, 2100, [], "Fishing boats, waterfront dining and the express Q.", ["B", "Q"]],
+ ["brighton", "Brighton Beach", "Brooklyn", 40.5776, -73.961, 2000, [], "Little Odessa, the boardwalk and the beach a block away.", ["B", "Q"]],
+ ["coney", "Coney Island", "Brooklyn", 40.5755, -73.9707, 1900, [], "The boardwalk, the Cyclone and the ocean at the end of four subway lines.", ["D", "F", "N", "Q"]],
+ ["marinepark", "Marine Park", "Brooklyn", 40.6, -73.93, 2100, [], "Brooklyn's biggest park, salt-marsh trails and quiet homes, reached by bus.", []],
+ ["midwood", "Midwood", "Brooklyn", 40.62, -73.96, 2000, [], "Leafy Victorian blocks and kosher bakeries along Avenue J.", ["B", "Q"]],
+ ["ditmas", "Ditmas Park", "Brooklyn", 40.636, -73.962, 2300, [], "Big Victorian houses, Cortelyou Road cafés and a weekly farmers market.", ["B", "Q"]],
+ ["kensington", "Kensington", "Brooklyn", 40.638, -73.978, 2200, [], "Diverse, affordable blocks a short walk from Prospect Park.", ["F", "G"]],
+ ["boropark", "Borough Park", "Brooklyn", 40.633, -73.996, 2100, [], "A large, close-knit Orthodox Jewish community with busy 13th Avenue shops.", ["D", "F"]],
+ ["eflatbush", "East Flatbush", "Brooklyn", 40.648, -73.93, 2000, [], "Family homes and rich West Indian food.", ["2", "5"]],
+ ["flatlands", "Flatlands", "Brooklyn", 40.622, -73.933, 2000, [], "Quiet residential streets near Brooklyn College.", ["2", "5"]],
+ ["canarsie", "Canarsie", "Brooklyn", 40.64, -73.901, 2000, [], "Waterfront parks, Caribbean food and the end of the L.", ["L"]],
+ ["plg", "Prospect Lefferts Gardens", "Brooklyn", 40.659, -73.952, 2400, [], "Landmark houses beside Prospect Park.", ["B", "Q", "2", "5"]],
+ ["ewburg", "East Williamsburg", "Brooklyn", 40.714, -73.938, 3000, [], "Warehouses turned studios, bars and the L train.", ["L"]],
+ ["cypress", "Cypress Hills", "Brooklyn", 40.683, -73.875, 2000, [], "Rowhouses near Highland Park on the Queens border.", ["J", "Z"]],
+ ["eny", "East New York", "Brooklyn", 40.666, -73.882, 1900, [], "Some of Brooklyn's lowest rents, with lots of new affordable housing.", ["A", "C", "J", "Z", "L", "3"]],
+ ["brownsville", "Brownsville", "Brooklyn", 40.663, -73.91, 1800, [], "A large, long-rooted community with many public housing campuses.", ["3", "L"]],
+ ["oceanhill", "Ocean Hill", "Brooklyn", 40.679, -73.91, 2100, [], "Brownstone blocks next to the Broadway Junction transit hub.", ["A", "C", "L", "J", "Z"]],
+ ["sunnyside", "Sunnyside", "Queens", 40.7433, -73.9196, 2500, [], "Garden courts, Irish pubs and Turkish bakeries one stop past LIC.", ["7"]],
+ ["woodside", "Woodside", "Queens", 40.7454, -73.903, 2300, [], "Irish, Filipino and Thai food on the 7 and the LIRR.", ["7"]],
+ ["maspeth", "Maspeth", "Queens", 40.723, -73.912, 2200, [], "Quiet family streets reached by bus, with an industrial edge.", []],
+ ["ridgewood", "Ridgewood", "Queens", 40.7, -73.905, 2600, [], "Brick rowhouses and a growing bar scene on the L and M.", ["L", "M"]],
+ ["glendale", "Glendale", "Queens", 40.702, -73.881, 2100, [], "Quiet, suburban-feeling streets next to Forest Park.", []],
+ ["middlevillage", "Middle Village", "Queens", 40.717, -73.881, 2200, [], "Juniper Valley Park and quiet residential blocks.", ["M"]],
+ ["rego", "Rego Park", "Queens", 40.726, -73.862, 2300, [], "Big-box shopping and prewar co-ops along Queens Boulevard.", ["M", "R"]],
+ ["foresthills", "Forest Hills", "Queens", 40.7181, -73.8448, 2600, [], "Tudor-style Forest Hills Gardens, Austin Street shops and the express E and F.", ["E", "F", "M", "R"]],
+ ["kewgardens", "Kew Gardens", "Queens", 40.709, -73.83, 2200, [], "Prewar buildings beside Forest Park.", ["E", "F"]],
+ ["elmhurst", "Elmhurst", "Queens", 40.738, -73.879, 2100, [], "Southeast Asian food and some of the most diverse blocks in the world.", ["7", "M", "R"]],
+ ["corona", "Corona", "Queens", 40.747, -73.862, 2000, [], "Flushing Meadows Corona Park, Latin food and the Queens Museum.", ["7"]],
+ ["eelmhurst", "East Elmhurst", "Queens", 40.764, -73.87, 2100, [], "Family homes near LaGuardia, reached by bus.", []],
+ ["flushing", "Flushing", "Queens", 40.758, -73.83, 2200, [], "Main Street's huge Chinese and Korean food scene at the end of the 7.", ["7"]],
+ ["bayside", "Bayside", "Queens", 40.768, -73.777, 2400, [], "Quiet streets near Little Neck Bay, on the LIRR.", []],
+ ["whitestone", "Whitestone", "Queens", 40.792, -73.809, 2300, [], "Suburban streets along the water by the Whitestone Bridge.", []],
+ ["collegepoint", "College Point", "Queens", 40.786, -73.846, 2100, [], "Quiet waterfront homes on the north shore, reached by bus.", []],
+ ["freshmeadows", "Fresh Meadows", "Queens", 40.735, -73.793, 2200, [], "Garden apartments and shopping centers in eastern Queens.", []],
+ ["jamaica", "Jamaica", "Queens", 40.702, -73.789, 1900, [], "A major transit hub with the AirTrain to JFK and lots of shopping.", ["E", "J", "Z", "F"]],
+ ["hollis", "Hollis", "Queens", 40.711, -73.762, 2000, [], "Tree-lined streets of family homes in southeast Queens.", []],
+ ["stalbans", "St. Albans", "Queens", 40.692, -73.765, 1900, [], "Family homes and a strong community in southeast Queens.", []],
+ ["richmondhill", "Richmond Hill", "Queens", 40.699, -73.831, 2000, [], "Victorian houses and Little Guyana on Liberty Avenue.", ["J", "Z", "A"]],
+ ["ozone", "Ozone Park", "Queens", 40.679, -73.843, 2000, [], "Family homes, Liberty Avenue shopping and the A train.", ["A"]],
+ ["howardbeach", "Howard Beach", "Queens", 40.658, -73.837, 2100, [], "Waterfront homes near JFK on the A train.", ["A"]],
+ ["woodhaven", "Woodhaven", "Queens", 40.689, -73.858, 1900, [], "Rowhouses along Jamaica Avenue next to Forest Park.", ["J", "Z"]],
+ ["briarwood", "Briarwood", "Queens", 40.709, -73.815, 2000, [], "Affordable apartments on the E and F near Queens Boulevard.", ["E", "F"]],
+ ["rockaway", "Rockaway Beach", "Queens", 40.586, -73.815, 2100, [], "Surf, a boardwalk and beach bars, with the A train and the ferry.", ["A", "S"]],
+ ["farrockaway", "Far Rockaway", "Queens", 40.6, -73.755, 1800, [], "Beachfront living at the end of the A train.", ["A"]],
+ ["queensvillage", "Queens Village", "Queens", 40.726, -73.742, 2100, [], "Family homes on the eastern edge of Queens, on the LIRR.", []],
+ ["melrose", "Melrose", "Bronx", 40.824, -73.913, 2100, [], "The Hub's shopping and lots of new apartment buildings.", ["2", "5"]],
+ ["concourse", "Concourse", "Bronx", 40.83, -73.923, 2100, [], "Art Deco buildings on the Grand Concourse near Yankee Stadium.", ["4", "B", "D"]],
+ ["highbridge", "Highbridge", "Bronx", 40.84, -73.926, 1900, [], "Hilltop apartments and the High Bridge walkway to Manhattan.", ["4", "B", "D"]],
+ ["univheights", "University Heights", "Bronx", 40.862, -73.91, 1900, [], "Prewar apartments near the Harlem River.", ["4"]],
+ ["fordham", "Fordham", "Bronx", 40.861, -73.89, 1900, [], "Fordham University and the Fordham Road shopping strip.", ["4", "B", "D"]],
+ ["belmont", "Belmont", "Bronx", 40.855, -73.886, 1900, [], "Arthur Avenue, the Bronx's Little Italy, beside the Zoo and Botanical Garden.", []],
+ ["bedfordpark", "Bedford Park", "Bronx", 40.87, -73.886, 1900, [], "Next to the New York Botanical Garden and Lehman College.", ["4", "B", "D"]],
+ ["norwood", "Norwood", "Bronx", 40.877, -73.879, 1900, [], "Affordable prewar buildings near Van Cortlandt Park.", ["4", "D"]],
+ ["kingsbridge", "Kingsbridge", "Bronx", 40.878, -73.905, 2000, [], "Apartments near Van Cortlandt Park, on the 1 train.", ["1"]],
+ ["riverdale", "Riverdale", "Bronx", 40.89, -73.911, 2300, [], "Hilly, green and quiet, with Hudson views and Wave Hill.", ["1"]],
+ ["wakefield", "Wakefield", "Bronx", 40.899, -73.855, 1800, [], "Caribbean food and family homes at the top of the 2 train.", ["2"]],
+ ["williamsbridge", "Williamsbridge", "Bronx", 40.879, -73.863, 1800, [], "Family homes and West Indian food along White Plains Road.", ["2", "5"]],
+ ["pelhampkwy", "Pelham Parkway", "Bronx", 40.857, -73.855, 2000, [], "Tree-lined parkway, prewar apartments and Bronx Park nearby.", ["2", "5"]],
+ ["morrispark", "Morris Park", "Bronx", 40.852, -73.85, 1900, [], "Quiet streets with Italian and Albanian food.", ["5"]],
+ ["parkchester", "Parkchester", "Bronx", 40.837, -73.86, 1900, [], "A planned complex of brick buildings around green ovals, on the 6 express.", ["6"]],
+ ["castlehill", "Castle Hill", "Bronx", 40.817, -73.85, 1800, [], "Waterfront parks and family homes in the southeast Bronx.", ["6"]],
+ ["soundview", "Soundview", "Bronx", 40.825, -73.868, 1800, [], "Soundview Park, the NYC Ferry and affordable rents.", ["6"]],
+ ["throggs", "Throggs Neck", "Bronx", 40.82, -73.82, 2000, [], "Quiet waterfront streets with a suburban feel, reached by bus.", []],
+ ["cityisland", "City Island", "Bronx", 40.847, -73.787, 2200, [], "A tiny fishing village with seafood shacks, inside the Bronx.", []],
+ ["coopcity", "Co-op City", "Bronx", 40.874, -73.829, 1800, [], "One of the world's largest housing cooperatives, reached by bus.", []],
+ ["huntspoint", "Hunts Point", "Bronx", 40.812, -73.884, 1700, [], "A peninsula of food markets and riverfront parks.", ["6"]],
+ ["longwood", "Longwood", "Bronx", 40.825, -73.892, 1800, [], "Landmark rowhouses in the South Bronx.", ["2", "5", "6"]],
+ ["tremont", "Tremont", "Bronx", 40.847, -73.897, 1800, [], "Apartments between Crotona Park and the Concourse.", ["B", "D"]],
+ ["morrisania", "Morrisania", "Bronx", 40.829, -73.906, 1800, [], "A historic South Bronx neighborhood near Crotona Park.", ["2", "5"]],
+ ["westfarms", "West Farms", "Bronx", 40.841, -73.88, 1800, [], "Steps from the Bronx Zoo's south entrance.", ["2", "5"]],
+ ["allerton", "Allerton", "Bronx", 40.865, -73.867, 1900, [], "Quiet family streets east of Bronx Park.", ["2", "5"]],
+ ["stgeorge", "St. George", "Staten Island", 40.6437, -74.077, 2100, [], "Steps from the free Staten Island Ferry, with harbor views.", ["SIR"]],
+ ["tompkinsville", "Tompkinsville", "Staten Island", 40.636, -74.077, 1900, [], "Walkable streets near the ferry and Bay Street.", ["SIR"]],
+ ["stapleton", "Stapleton", "Staten Island", 40.627, -74.077, 1900, [], "Waterfront apartments a short ride from the ferry.", ["SIR"]],
+ ["rosebank", "Rosebank", "Staten Island", 40.615, -74.07, 1800, [], "Quiet North Shore streets near Alice Austen Park.", []],
+ ["westbrighton", "West Brighton", "Staten Island", 40.628, -74.11, 1800, [], "Home to Snug Harbor and the Staten Island Zoo.", []],
+ ["portrichmond", "Port Richmond", "Staten Island", 40.635, -74.126, 1700, [], "A historic North Shore neighborhood with affordable rents.", []],
+ ["grasmere", "Grasmere", "Staten Island", 40.605, -74.084, 1900, [], "Quiet homes around Brady's Pond.", ["SIR"]],
+ ["southbeach", "South Beach", "Staten Island", 40.589, -74.071, 1900, [], "The boardwalk and beach with Verrazzano views.", []],
+ ["newdorp", "New Dorp", "Staten Island", 40.573, -74.117, 1900, [], "New Dorp Lane's shops and a short walk to the beach.", ["SIR"]],
+ ["willowbrook", "Willowbrook", "Staten Island", 40.603, -74.138, 1900, [], "Near the Greenbelt and Willowbrook Park.", []],
+ ["greatkills", "Great Kills", "Staten Island", 40.554, -74.151, 1900, [], "A marina, a beach park and quiet family streets.", ["SIR"]],
+ ["eltingville", "Eltingville", "Staten Island", 40.544, -74.164, 1900, [], "Suburban streets on the Staten Island Railway.", ["SIR"]],
+ ["tottenville", "Tottenville", "Staten Island", 40.512, -74.24, 1900, [], "The city's southernmost tip, with Conference House Park.", ["SIR"]]
 ].map(([id,name,boro,lat,lng,base,streets,blurb,lines])=>({id,name,boro,lat,lng,base,streets,blurb,lines,...PX(lat,lng)}));
 const H=Object.fromEntries(HOODS.map(h=>[h.id,h]));
+const BOROS=['Manhattan','Brooklyn','Queens','Bronx','Staten Island'];
+const BYB=BOROS.map(b=>[b,HOODS.filter(h=>h.boro===b).sort((x,y)=>x.name.localeCompare(y.name))]);
+const hoodOpts=(sel,all)=>(all!=null?`<option value="">${esc(all)}</option>`:'')+BYB.map(([b,hs])=>`<optgroup label="${b}">${hs.map(h=>`<option value="${h.id}"${h.id===sel?' selected':''}>${esc(h.name)}</option>`).join('')}</optgroup>`).join('');
+const hoodPick=(key,sel,all)=>`<label style="max-width:360px">Neighborhood<select data-pick="${key}">${hoodOpts(sel,all)}</select></label>`;
 const PLACES=[['midtown','Midtown (Grand Central)',40.7527,-73.9772],['fidi','Financial District',40.7069,-74.0113],['hy','Hudson Yards',40.7539,-74.0021],['dtbk','Downtown Brooklyn',40.6929,-73.9903],['courtsq','Court Square, LIC',40.7471,-73.9456],['columbia','Columbia University',40.8075,-73.9626],['nyu','NYU, Washington Square',40.7308,-73.9973],['jfk','JFK Airport',40.6413,-73.7781],['lga','LaGuardia Airport',40.7769,-73.8740]].map(([id,name,lat,lng])=>({id,name,lat,lng,...PX(lat,lng)}));
 const P=Object.fromEntries(PLACES.map(p=>[p.id,p]));
 const BM=[.82,1,1.35,1.75];
-const LINEC={'1':'#ee352e','2':'#ee352e','3':'#ee352e','4':'#00933c','5':'#00933c','6':'#00933c','7':'#b933ad',A:'#0039a6',C:'#0039a6',E:'#0039a6',B:'#ff6319',D:'#ff6319',F:'#ff6319',M:'#ff6319',G:'#6cbe45',J:'#996633',Z:'#996633',L:'#a7a9ac',N:'#fccc0a',Q:'#fccc0a',R:'#fccc0a',W:'#fccc0a',S:'#808183'};
+const LINEC={'1':'#ee352e','2':'#ee352e','3':'#ee352e','4':'#00933c','5':'#00933c','6':'#00933c','7':'#b933ad',A:'#0039a6',C:'#0039a6',E:'#0039a6',B:'#ff6319',D:'#ff6319',F:'#ff6319',M:'#ff6319',G:'#6cbe45',J:'#996633',Z:'#996633',L:'#a7a9ac',N:'#fccc0a',Q:'#fccc0a',R:'#fccc0a',W:'#fccc0a',S:'#808183',SIR:'#1d58a8'};
 const lineDot=x=>`<span class="ln" style="background:${LINEC[x]||'#888'};color:${'NQRW'.includes(x)?'#111':'#fff'}">${esc(x)}</span>`;
 const TODO={
  astoria:[['Astoria Park','Parks'],['Socrates Sculpture Park','Parks'],['Museum of the Moving Image','Culture'],['Steinway Street shops','Food & shopping'],['Bohemian Hall & Beer Garden','Nightlife']],
@@ -527,11 +699,12 @@ const TODO={
  mott:[['St. Mary\'s Park','Parks'],['Bruckner Blvd shops','Food & shopping'],['Yankee Stadium (nearby)','Nightlife'],['Port Morris waterfront','Parks']]
 };
 const KINDS=['Parks','Culture','Food & shopping','Nightlife'];
+const todo=h=>TODO[h.id]||[['Parks and playgrounds','Parks'],['Libraries, museums and community centers','Culture'],['Restaurants','Food & shopping'],['Grocery stores and markets','Food & shopping'],['Cafés','Food & shopping'],['Bars and live music','Nightlife']];
 
 /* recent rentals & sales (sample until buildings report closed leases) */
 const RECENT=[];
 HOODS.forEach(h=>{for(let i=0;i<8;i++){const beds=Math.floor(rnd()*4),rent=Math.round(h.base*BM[beds]*(.88+rnd()*.24)/25)*25,sold=rnd()<.25;
- RECENT.push({addr:h.streets[i%3]+', '+h.name,hood:h.id,beds,type:sold?'Sold':'Rented',price:sold?Math.round(rent*(170+rnd()*40)/5000)*5000:rent,dom:Math.floor(6+rnd()*40),at:now-Math.floor(3+rnd()*88)*DAY})}});
+ RECENT.push({addr:(h.streets.length?h.streets[i%3]+', ':'')+h.name,hood:h.id,beds,type:sold?'Sold':'Rented',price:sold?Math.round(rent*(170+rnd()*40)/5000)*5000:rent,dom:Math.floor(6+rnd()*40),at:now-Math.floor(3+rnd()*88)*DAY})}});
 RECENT.sort((a,b)=>b.at-a.at);
 const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 const comps=(hood,beds)=>RECENT.filter(r=>r.hood===hood&&r.type==='Rented'&&r.beds===+beds);
@@ -550,7 +723,7 @@ const SAMPLE=[
 ].map(l=>({...l,uid:'sample',sample:true,at:now-l.posted*DAY,availAt:now+l.avail*DAY,addr:H[l.hood].streets[hsh(l.id)%3]+', '+H[l.hood].name}));
 
 /* ---------- shared state (db, with device fallback) ---------- */
-const S={listings:[],reports:[],confirms:[],ledger:[],bans:[],posts:[]};
+const S={listings:[],reports:[],confirms:[],ledger:[],bans:[],posts:[],likes:[]};
 let mode='local',SB=null,session=null,myProf=null;
 let db=null,me=store('localId')||('local-'+Math.random().toString(36).slice(2,10)),owner=false,users=null,live=false;
 store('localId',me);
@@ -564,6 +737,11 @@ async function patch(coll,id,ch){
  if(mode==='supa'){if(ch.rentedAt){const r=await SB.rpc('mark_rented',{p_listing:id});if(r.error)throw r.error;await loadSB()}return}
  if(db){await db.doc(coll+'/'+id).update(ch);return}
  S[coll]=S[coll].map(x=>x.id===id?{...x,...ch}:x);store('c.'+coll,S[coll]);render()}
+async function del(coll,id){
+ if(mode==='supa'){let r;if(coll==='posts')r=await SB.from('posts').delete().eq('id',id);else if(coll==='likes')r=await SB.from('post_likes').delete().eq('post_id',id.split('__')[0]).eq('user_id',me);if(r?.error)throw r.error;return loadPosts()}
+ if(db){await db.doc(coll+'/'+id).delete();return}
+ const gone=new Set([id]);if(coll==='posts')S.posts.forEach(p=>{if(p.parent===id)gone.add(p.id)});
+ S[coll]=S[coll].filter(x=>!gone.has(x.id));store('c.'+coll,S[coll]);render()}
 
 /* ---------- derived trust ---------- */
 const allListings=()=>mode==='supa'?S.listings:[...SAMPLE,...S.listings.map(l=>({...l,availAt:l.availAt||l.at}))];
@@ -588,7 +766,11 @@ let CM=store('commute')||{dests:[{place:'midtown',mode:'transit',days:5}],peak:t
 CM.dests=CM.dests.filter(d=>P[d.place]);
 function mins(h,p,mode,peak){const d=Math.hypot(h.x-p.x,h.y-p.y);
  if(mode==='walk')return d*1.25/4.8*60;if(mode==='bike')return d*1.3/14*60+2;
- if(mode==='drive')return d*1.4/(peak?14:24)*60+8;return 10+d*1.3/22*60*(peak?1.1:1)}
+ if(mode==='drive')return d*1.4/(peak?14:24)*60+8;
+ if(h.boro==='Staten Island'){const sg=PX(40.6437,-74.077),wh=PX(40.7013,-74.0132),toSG=Math.hypot(h.x-sg.x,h.y-sg.y),fromWH=Math.hypot(wh.x-p.x,wh.y-p.y);
+  // SIR or bus to St. George, ferry (25 min plus the wait), then subway from Whitehall
+  return toSG*1.15/(h.lines?.length?30:20)*60+(h.lines?.length?5:8)+35+5+fromWH*1.3/22*60*(peak?1.1:1)}
+ return 10+d*1.3/22*60*(peak?1.1:1)+(h.lines&&!h.lines.length?12:0)}
 const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;return 7917.5*Math.asin(Math.sqrt(x))};
 const gdir=(o,d,mode)=>'https://www.google.com/maps/dir/?api=1&origin='+o.lat.toFixed(5)+','+o.lng.toFixed(5)+'&destination='+d.lat.toFixed(5)+','+d.lng.toFixed(5)+'&travelmode='+({transit:'transit',drive:'driving',bike:'bicycling',walk:'walking'}[mode]||'transit');
 const commuteFor=h=>CM.dests.map(d=>({d,m:Math.round(mins(H[h],P[d.place],d.mode,CM.peak))}));
@@ -645,7 +827,7 @@ const upp=()=>{const r=svgM.getBoundingClientRect();return r.width?vb.w/r.width:
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
 function layerVal(h){const L=$('#mLayer').value;
  if(L==='rent')return med(comps(h.id,1).map(r=>r.price))||h.base;
- if(L==='safety')return SAF[h.id]?.t??null;if(L==='commute')return weekly(h.id);return null}
+ if(L==='safety')return SAF[h.id]&&!SAF[h.id].loading?SAF[h.id].t:null;if(L==='commute')return weekly(h.id);return null}
 function shades(){const L=$('#mLayer').value,vals=HOODS.map(layerVal),ok=vals.filter(v=>v!=null),lo=Math.min(...ok),hi=Math.max(...ok);
  return{L,lo,hi,col:HOODS.map((h,i)=>L&&vals[i]!=null&&hi>lo?mix('#0d6b68','#f2694b',(vals[i]-lo)/(hi-lo)):null)}}
 const pinLab=(l,t)=>'$'+(l.rent/1000).toFixed(1)+'k'+(t.f.flag==='low'?' !':'');
@@ -662,16 +844,16 @@ function drawMap(){if($('#v-homes').hidden||mapMode==='list')return;
  const s=upp();
  svgM.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
  let o=`<rect x="-4000" y="-4000" width="8000" height="8000" style="fill:light-dark(#f7ebe2,#221815)"/>`;
- HOODS.forEach((h,i)=>{const c=sh.col[i];o+=`<g data-zone="${h.id}" style="cursor:pointer"><circle cx="${h.x*K}" cy="${h.y*K}" r="${.8*K}" style="fill:${c||'var(--card)'};fill-opacity:${c?.4:1};stroke:${F.hood===h.id?'var(--teal)':'var(--line)'}" stroke-width="${(F.hood===h.id?3:1.5)*s}"/></g>`});
+ HOODS.forEach((h,i)=>{const c=sh.col[i];o+=`<g data-zone="${h.id}" style="cursor:pointer"><circle cx="${h.x*K}" cy="${h.y*K}" r="${.45*K}" style="fill:${c||'var(--card)'};fill-opacity:${c?.4:1};stroke:${F.hood===h.id?'var(--teal)':'var(--line)'}" stroke-width="${(F.hood===h.id?3:1.5)*s}"/></g>`});
  PLACES.forEach(p=>{const z=5*s;o+=`<rect x="${p.x*K-z}" y="${p.y*K-z}" width="${2*z}" height="${2*z}" rx="${1.5*s}" style="fill:var(--ink)" opacity=".7"/><text x="${p.x*K}" y="${p.y*K+z+12*s}" text-anchor="middle" font-size="${11*s}" style="fill:var(--muted)" font-weight="600">${esc(p.name)}</text>`});
- HOODS.forEach(h=>o+=`<text x="${h.x*K}" y="${h.y*K-.8*K-5*s}" text-anchor="middle" font-size="${12.5*s}" font-weight="700" style="fill:var(--ink);stroke:light-dark(#f7ebe2,#221815)" paint-order="stroke" stroke-width="${4*s}">${esc(h.name)}</text>`);
+ const zin=vb.w/K<14,withL=new Set(HA.map(a=>a.l.hood));HOODS.filter(h=>zin||withL.has(h.id)||F.hood===h.id).forEach(h=>o+=`<text x="${h.x*K}" y="${h.y*K-.45*K-5*s}" text-anchor="middle" font-size="${12.5*s}" font-weight="700" style="fill:var(--ink);stroke:light-dark(#f7ebe2,#221815)" paint-order="stroke" stroke-width="${4*s}">${esc(h.name)}</text>`);
  const pins=[...HA].sort((a,b)=>(a.l.id===sel||a.l.id===hov)-(b.l.id===sel||b.l.id===hov));
  pins.forEach(({l,t})=>{const p=lpos(l),on=l.id===sel||l.id===hov,lab=pinLab(l,t);
   const f=on?1.15:1,w=(lab.length*8+16)*s*f,hh=26*s*f,col=on?'var(--teal)':t.f.flag==='low'?'var(--warn)':'var(--coral)';
   o+=`<g class="pin" data-pin="${esc(l.id)}" role="button" tabindex="0" aria-label="${esc(l.title)}, ${money(l.rent)} a month"><path d="M${p.x-6*s} ${p.y-8*s}L${p.x} ${p.y}L${p.x+6*s} ${p.y-8*s}Z" style="fill:${col}"/><rect x="${p.x-w/2}" y="${p.y-8*s-hh}" width="${w}" height="${hh}" rx="${hh/2}" style="fill:${col}" stroke="#fff" stroke-width="${1.5*s}"/><text x="${p.x}" y="${p.y-8*s-hh/2+5*s*f}" text-anchor="middle" font-size="${14*s*f}" font-weight="700" fill="#fff">${lab}</text></g>`});
  svgM.innerHTML=o}
 function drawReal(sh){LG.clearLayers();
- HOODS.forEach((h,i)=>{const c=sh.col[i],on=F.hood===h.id;L.circle([h.lat,h.lng],{radius:800,color:on?'#0d6b68':'#f2694b',weight:on?3:1,fillColor:c||'#f2694b',fillOpacity:c?.38:.06}).bindTooltip(h.name).on('click',e=>{L.DomEvent.stop(e);$('#fHood').value=h.id;readF()}).addTo(LG)});
+ HOODS.forEach((h,i)=>{const c=sh.col[i],on=F.hood===h.id;L.circle([h.lat,h.lng],{radius:450,color:on?'#0d6b68':'#f2694b',weight:on?3:1,fillColor:c||'#f2694b',fillOpacity:c?.38:.06}).bindTooltip(h.name).on('click',e=>{L.DomEvent.stop(e);$('#fHood').value=h.id;readF()}).addTo(LG)});
  PLACES.forEach(p=>L.circleMarker([p.lat,p.lng],{radius:5,color:'#2b1a17',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(p.name).addTo(LG));
  HA.forEach(({l,t})=>{const q=llOf(l),on=l.id===sel||l.id===hov;
   L.marker([q.lat,q.lng],{zIndexOffset:on?1000:0,keyboard:true,title:l.title+', '+money(l.rent)+' a month',icon:L.divIcon({className:'pw',iconSize:[0,0],html:`<span class="ppin${on?' on':t.f.flag==='low'?' bad':''}">${pinLab(l,t)}</span>`})}).on('click',e=>{L.DomEvent.stop(e);sel=l.id;drawMap()}).addTo(LG)});
@@ -732,8 +914,8 @@ function detail(id){const l=LID(id);if(!l)return;openId=id;const t=trust(l),h=H[
   ${f.c.length?`<div class="scroll"><table><thead><tr><th>Recently rented nearby</th><th class="n">Rent</th><th>When</th></tr></thead><tbody>${f.c.slice(0,4).map(r=>`<tr><td>${esc(r.addr)}</td><td class="n">${money(r.price)}</td><td>${fmtD(r.at)}</td></tr>`).join('')}</tbody></table></div>`:''}
  </section>
  <section><h3>Your commute</h3>${cms.length?`<div class="rows">${cms.map(x=>`<div class="row"><span>${esc(P[x.d.place].name)}</span><div class="track"><div class="fill" style="width:${Math.min(100,x.m/90*100)}%"></div></div><b>${x.m} min</b></div><p class="small" style="margin:-4px 0 6px">${hav(ll,P[x.d.place]).toFixed(1)} mi as the crow flies · <a href="${gdir(ll,P[x.d.place],x.d.mode)}">Real route ${modeL[x.d.mode]} in Google Maps</a></p>`).join('')}</div><p class="small muted">Estimated ${CM.peak?'at rush hour':'off-peak'}, one way. <a href="#commute" data-close>Change trips</a></p>`:`<p><a href="#commute" data-close>Add your trips</a> to see commute times.</p>`}<p class="small">Subway nearby ${h.lines.map(lineDot).join(' ')}</p></section>
- <section><h3>Safety around ${esc(h.name)}</h3>${SAF[h.id]?`<p>${SAF[h.id].t.toLocaleString('en-US')} crime complaints within half a mile this year, ${SAF[h.id].F.toLocaleString('en-US')} of them felonies. That's ${SAF[h.id].t<avgSaf()?'below':'above'} the average of the neighborhoods on Hearth.</p>`:`<p class="small muted">${safState==='fail'?'Live NYPD data loads on Hearth\'s own website.':'Loading NYPD data…'}</p>`}<p class="small"><a href="#safety" data-close data-hood="${h.id}">Full safety picture</a></p></section>
- <section><h3>Nearby</h3><div class="tags">${TODO[h.id].map(p=>`<span class="tag n">${esc(p[0])}</span>`).join('')}</div></section>
+ <section><h3>Safety around ${esc(h.name)}</h3>${SAF[h.id]&&!SAF[h.id].loading?`<p>${SAF[h.id].t.toLocaleString('en-US')} crime complaints within half a mile this year, ${SAF[h.id].F.toLocaleString('en-US')} of them felonies. That's ${SAF[h.id].t<avgSaf()?'below':'above'} the average of the neighborhoods on Hearth.</p>`:`<p class="small muted">${safState==='fail'?'Live NYPD data loads on Hearth\'s own website.':'Loading NYPD data…'}</p>`}<p class="small"><a href="#safety" data-close data-hood="${h.id}">Full safety picture</a></p></section>
+ <section><h3>Nearby</h3><div class="tags">${todo(h).map(p=>`<span class="tag n">${esc(p[0])}</span>`).join('')}</div></section>
  <section><h3>Contact the building directly</h3>${mode==='supa'&&l.uid!==me&&!l.rentedAt&&!t.removed?`<div class="btns" style="margin-top:0"><button type="button" class="teal" data-msg="${esc(l.id)}">Message the building</button><button type="button" class="ghost" data-msg="${esc(l.id)}" data-tour="1">Request a tour</button></div>`:''}<p>Phone <b>${esc(l.phone||'not given')}</b><br>Email <b>${esc(l.email||'not given')}</b></p><p class="small muted">You're talking to the ${esc((l.role||'owner').toLowerCase())}, not a broker. If anyone asks for a fee to show you this home, report it.</p></section>
  <section><h3>Is this listing real?</h3><p class="small muted">${t.conf} ${t.conf===1?'person has':'people have'} toured and confirmed it. ${t.reports} report${t.reports===1?'':'s'} so far.</p>
   <div class="btns"><button class="teal" type="button" id="dConf" ${t.mineC?'disabled':''}>${t.mineC?'You confirmed it':'I toured it, it\'s real'}</button><button class="warn" type="button" id="dRep" ${t.mineR?'disabled':''}>${t.mineR?'You reported this':'Report this listing'}</button></div></section>
@@ -757,7 +939,7 @@ $('#rClose').onclick=rClose;$('#rCancel').onclick=rClose;
 /* ---------- history ---------- */
 let hHood='';
 function renderHistory(){
- $('#hChips').innerHTML=[['','All neighborhoods'],...HOODS.map(h=>[h.id,h.name])].map(([id,n])=>`<button type="button" data-hh="${id}" aria-pressed="${hHood===id}">${esc(n)}</button>`).join('');
+ $('#hChips').innerHTML=hoodPick('hh',hHood,'All neighborhoods');
  const userRented=S.listings.filter(l=>l.rentedAt).map(l=>({addr:l.addr,hood:l.hood,beds:l.beds,type:'Rented',price:l.rent,dom:Math.max(1,Math.round((l.rentedAt-l.at)/DAY)),at:l.rentedAt,onHearth:true}));
  const all=[...userRented,...RECENT].filter(r=>!hHood||r.hood===hHood).sort((a,b)=>b.at-a.at);
  const rents=all.filter(r=>r.type==='Rented');
@@ -775,27 +957,33 @@ async function nq(params){const r=await fetch(NYPD+'?'+new URLSearchParams(param
 const circ=h=>`within_circle(${geo},${h.lat},${h.lng},800)`;
 async function hoodSaf(h){const rows=await nq({$select:'law_cat_cd,count(*) as n',$where:circ(h),$group:'law_cat_cd'});const o={F:0,M:0,V:0};rows.forEach(r=>{const k=String(r.law_cat_cd||'')[0];if(k in o)o[k]+=+r.n||0});o.t=o.F+o.M+o.V;return o}
 async function loadSafety(){if(safState!=='idle')return;safState='loading';
- try{try{SAF[HOODS[0].id]=await hoodSaf(HOODS[0])}catch(e){geo='the_geom';SAF[HOODS[0].id]=await hoodSaf(HOODS[0])}
-  await Promise.all(HOODS.slice(1).map(async h=>{SAF[h.id]=await hoodSaf(h)}));
+ const h0=H[sHood]||HOODS[0];try{try{SAF[h0.id]=await hoodSaf(h0)}catch(e){geo='the_geom';SAF[h0.id]=await hoodSaf(h0)}
+
   try{const r=await nq({$select:'min(cmplnt_fr_dt) as a,max(cmplnt_fr_dt) as b',$where:"cmplnt_fr_dt >= '"+new Date().getFullYear()+"-01-01T00:00:00'"});range=r[0]||null}catch(e){}
   safState='ok'}catch(e){safState='fail'}
- renderSafety();if(openId&&!$('#ov').hidden)detail(openId)}
+ renderSafety();if(openId&&!$('#ov').hidden)detail(openId);safQueue()}
+let safBusy=0,safT=null;
+function safQueue(){if(safState!=='ok')return;const sb=H[sHood]?.boro;
+ const want=[...new Set([sHood,...allListings().map(l=>l.hood),...HOODS.filter(h=>h.boro===sb).map(h=>h.id),...HOODS.map(h=>h.id)])].filter(id=>H[id]&&!SAF[id]);
+ const redraw=()=>{clearTimeout(safT);safT=setTimeout(()=>{if(!$('#v-safety').hidden)renderSafety();if(openId&&!$('#ov').hidden)detail(openId);if($('#mLayer').value==='safety')drawMap()},500)};
+ const work=async()=>{safBusy++;while(want.length){const id=want.shift();if(SAF[id])continue;SAF[id]={t:0,F:0,M:0,V:0,loading:1};try{SAF[id]=await hoodSaf(H[id])}catch(e){delete SAF[id]}redraw()}safBusy--};
+ for(let k=safBusy;k<5;k++)work()}
 async function loadDet(h){if(DET[h.id]||safState!=='ok')return;DET[h.id]='loading';
  try{const yr=String(range?.b||new Date().getFullYear()).slice(0,4);
   const [top,mon]=await Promise.all([nq({$select:'ofns_desc,count(*) as n',$where:circ(h),$group:'ofns_desc',$order:'n DESC',$limit:6}),nq({$select:'date_trunc_ym(cmplnt_fr_dt) as m,count(*) as n',$where:circ(h)+" AND cmplnt_fr_dt >= '"+yr+"-01-01T00:00:00'",$group:'m',$order:'m'})]);
   DET[h.id]={top,mon}}catch(e){DET[h.id]={top:[],mon:[]}}renderSafety()}
-const avgSaf=()=>{const v=HOODS.map(h=>SAF[h.id]?.t).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+const avgSaf=()=>{const v=HOODS.filter(h=>SAF[h.id]&&!SAF[h.id].loading).map(h=>SAF[h.id].t).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
 const rangeL=()=>range?.a?fmtD(Date.parse(range.a.slice(0,10)+'T12:00'))+' to '+fmtD(Date.parse(range.b.slice(0,10)+'T12:00')):'this year to date';
 const SRC='<a href="https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243">NYPD complaint data on NYC Open Data</a>';
 function renderSafety(){
- $('#sChips').innerHTML=HOODS.map(h=>`<button type="button" data-sh="${h.id}" aria-pressed="${sHood===h.id}">${esc(h.name)}</button>`).join('');
- const h=H[sHood],notes=S.posts.filter(p=>p.hood===h.id).length;
+ $('#sChips').innerHTML=hoodPick('sh',sHood);
+ const h=H[sHood],notes=S.posts.filter(p=>p.hood===h.id&&!p.parent).length;
  const ask=`<p class="small"><a href="#neighbors" data-ph="${h.id}">${notes?notes+' neighbor post'+(notes>1?'s':'')+' about '+esc(h.name):'Ask neighbors what living in '+esc(h.name)+' is like'}</a></p>`;
  if(safState!=='ok'){
   $('#sAll').innerHTML=safState==='fail'?`<div class="alert a"><b>Live NYPD data couldn't load in this preview.</b>On Hearth's own website, this section loads crime complaint counts for every neighborhood straight from ${SRC}. You can also check any precinct on <a href="https://compstat.nypdonline.org/">NYPD CompStat</a>.</div>`:'<p class="muted">Loading NYPD data…</p>';
   $('#sOne').innerHTML=`<h3>${esc(h.name)}, ${esc(h.boro)}</h3><p>${esc(h.blurb)}</p><h4>Before you sign, anywhere</h4><ul><li>Walk the block at night and on a weekend, not just at a 2pm showing.</li><li>Check the building's complaints and violations on HPD Online.</li><li>Ask the neighbors board about package theft, lighting and noise.</li></ul>${ask}`;return}
- const avg=avgSaf(),mx=Math.max(...HOODS.map(x=>SAF[x.id]?.t||0),1)*1.08;
- $('#sAll').innerHTML=[...HOODS].sort((a,b)=>(SAF[a.id]?.t||0)-(SAF[b.id]?.t||0)).map(x=>{const v=SAF[x.id]||{t:0,F:0};return `<div class="row"><span${x.id===sHood?' style="font-weight:700"':''}>${esc(x.name)}</span><div class="track" style="overflow:visible"><div class="fill${v.t<avg?' t':''}" style="width:${(v.t/mx*100).toFixed(1)}%"></div><div class="mark" style="left:${(avg/mx*100).toFixed(1)}%"></div></div><b>${v.t.toLocaleString('en-US')}</b></div>`}).join('');
+ const avg=avgSaf(),peers=HOODS.filter(x=>x.boro===h.boro&&SAF[x.id]&&!SAF[x.id].loading),mx=Math.max(...peers.map(x=>SAF[x.id].t),1)*1.08;
+ $('#sAll').innerHTML=`<p class="small muted" style="margin:0 0 10px">${esc(h.boro)} neighborhoods, fewest complaints first${peers.length<BYB.find(b=>b[0]===h.boro)[1].length?` (${peers.length} of ${BYB.find(b=>b[0]===h.boro)[1].length} loaded)`:''}.</p>`+peers.sort((a,b)=>(SAF[a.id]?.t||0)-(SAF[b.id]?.t||0)).map(x=>{const v=SAF[x.id]||{t:0,F:0};return `<div class="row"><span${x.id===sHood?' style="font-weight:700"':''}>${esc(x.name)}</span><div class="track" style="overflow:visible"><div class="fill${v.t<avg?' t':''}" style="width:${(v.t/mx*100).toFixed(1)}%"></div><div class="mark" style="left:${(avg/mx*100).toFixed(1)}%"></div></div><b>${v.t.toLocaleString('en-US')}</b></div>`}).join('');
  const v=SAF[h.id]||{t:0,F:0,M:0,V:0},d=DET[h.id];loadDet(h);
  const mon=d&&d!=='loading'?d.mon:[],mm=Math.max(...mon.map(x=>+x.n),1),top=d&&d!=='loading'?d.top:[],tt=Math.max(...top.map(x=>+x.n),1);
  $('#sOne').innerHTML=`<h3>${esc(h.name)}, ${esc(h.boro)}</h3><div class="figs"><div><span class="big">${v.t.toLocaleString('en-US')}</span><span class="small muted">complaints within ½ mile</span></div><div><span class="big">${v.F.toLocaleString('en-US')}</span><span class="small muted">felonies</span></div><div><span class="big" style="color:${v.t<avg?'var(--teal)':'var(--warn)'}">${avg?Math.round((v.t/avg-1)*100):0}%</span><span class="small muted">vs. average of these neighborhoods</span></div></div>
@@ -809,8 +997,8 @@ function renderCommute(){
  $('#cPeak').checked=CM.peak;
  $('#cDests').innerHTML=CM.dests.length?CM.dests.map((d,i)=>`<div class="place"><span><b>${esc(P[d.place].name)}</b><br><span class="small muted">${modeL[d.mode]}, ${d.days} day${d.days>1?'s':''} a week</span></span><button type="button" class="ghost" data-rm="${i}" aria-label="Remove ${esc(P[d.place].name)}">Remove</button></div>`).join(''):'<p class="muted">No trips yet. Add your work, school or gym below.</p>';
  const rows=HOODS.map(h=>({h,w:weekly(h.id)})).sort((a,b)=>a.w-b.w),mx=Math.max(...rows.map(r=>r.w),1);
- $('#cSub').textContent=CM.dests.length?'Round trips per week, '+(CM.peak?'leaving at rush hour':'off-peak'):'Add a trip to compare neighborhoods';
- $('#cBars').innerHTML=CM.dests.length?rows.map((r,i)=>`<div class="row"><span${i?'':' style="font-weight:700"'}>${esc(r.h.name)}</span><div class="track"><div class="fill${i?'':' t'}" style="width:${(r.w/mx*100).toFixed(1)}%"></div></div><b>${(r.w/60).toFixed(1)} h</b></div>`).join(''):''}
+ $('#cSub').textContent=CM.dests.length?'The 25 neighborhoods with the shortest weekly commute, '+(CM.peak?'leaving at rush hour':'off-peak'):'Add a trip to compare neighborhoods';
+ $('#cBars').innerHTML=CM.dests.length?rows.slice(0,25).map((r,i)=>`<div class="row"><span${i?'':' style="font-weight:700"'}>${esc(r.h.name)}</span><div class="track"><div class="fill${i?'':' t'}" style="width:${(r.w/mx*100).toFixed(1)}%"></div></div><b>${(r.w/60).toFixed(1)} h</b></div>`).join(''):''}
 $('#cPlace').innerHTML=PLACES.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
 $('#cAdd').onclick=()=>{CM.dests.push({place:$('#cPlace').value,mode:$('#cMode').value,days:Math.min(7,Math.max(1,+$('#cDays').value||5))});saveCM();toast('Trip added. Listings now show this commute.')};
 $('#cPeak').onchange=e=>{CM.peak=e.target.checked;saveCM()};
@@ -818,23 +1006,109 @@ $('#cPeak').onchange=e=>{CM.peak=e.target.checked;saveCM()};
 /* ---------- nearby ---------- */
 let nHood=H[store('nHood')]?store('nHood'):'astoria',nKind='';
 function renderNearby(){
- $('#nHoods').innerHTML=HOODS.map(h=>`<button type="button" data-nh="${h.id}" aria-pressed="${nHood===h.id}">${esc(h.name)}</button>`).join('');
+ $('#nHoods').innerHTML=hoodPick('nh',nHood);
  $('#nKinds').innerHTML=[['','Everything'],...KINDS.map(k=>[k,k])].map(([k,n])=>`<button type="button" data-nk="${esc(k)}" aria-pressed="${nKind===k}">${esc(n)}</button>`).join('');
- const h=H[nHood],list=TODO[nHood].filter(p=>!nKind||p[1]===nKind);
- $('#nOut').innerHTML=`<div class="panel"><h3>${esc(h.name)}, ${esc(h.boro)}</h3><p>${esc(h.blurb)}</p>${list.map(p=>`<div class="place"><span><b>${esc(p[0])}</b><br><span class="small muted">${esc(p[1])}</span></span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p[0].replace(/ \(.*\)/,'')+', '+h.name+', New York')}">Map</a></div>`).join('')||'<p class="muted">Nothing in this category yet.</p>'}</div>
+ const h=H[nHood],list=todo(h).filter(p=>!nKind||p[1]===nKind);
+ $('#nOut').innerHTML=`<div class="panel"><h3>${esc(h.name)}, ${esc(h.boro)}</h3><p>${esc(h.blurb)}</p>${list.map(p=>`<div class="place"><span><b>${esc(p[0])}</b><br><span class="small muted">${esc(p[1])}</span></span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p[0].replace(/ \(.*\)/,'')+(TODO[h.id]?', ':' near ')+h.name+', '+h.boro+', NY')}">Map</a></div>`).join('')||'<p class="muted">Nothing in this category yet.</p>'}</div>
  <div class="panel"><h3>Getting around</h3><p class="small muted">Subway lines serving ${esc(h.name)}</p><div class="tags" style="gap:8px">${h.lines.map(lineDot).join('')}</div><h4 style="margin-top:18px">Typical trip times</h4><div class="rows">${PLACES.slice(0,5).map(p=>{const m=Math.round(mins(h,p,'transit',true));return `<div class="row"><span class="small">${esc(p.name)}</span><div class="track"><div class="fill t" style="width:${Math.min(100,m/75*100)}%"></div></div><a class="small" href="${gdir(h,p,'transit')}">${m} min</a></div>`}).join('')}</div><p class="small muted" style="margin-top:8px">Estimates at rush hour by transit. Tap a time for the real route.</p><p class="small" style="margin-top:14px"><a href="#homes" data-gohood="${h.id}">See homes in ${esc(h.name)}</a></p></div>`}
 
-/* ---------- neighbors ---------- */
-let pF='';
+/* ---------- neighbors (posts, replies, helpful votes, best answers) ---------- */
+let pF='',pTab='latest',pKind='',pQ='',pOpen=null,pShow=30;
+const mapP=r=>({id:r.id,hood:r.hood,kind:r.kind,text:r.body,uid:r.user_id,name:r.profiles?.display_name||'',at:Date.parse(r.created_at),parent:r.parent_id||null,lives:!!r.lives_here,answer:r.answer_id||null});
+async function fetchLikes(){const r=await SB.from('post_likes').select('post_id,user_id').limit(50000);return r.error?S.likes:(r.data||[]).map(x=>({id:x.post_id+'__'+x.user_id,post:x.post_id,uid:x.user_id}))}
+async function loadPosts(){if(mode!=='supa')return;
+ const [ps,lk]=await Promise.all([SB.from('posts').select('*,profiles(display_name)').order('created_at',{ascending:false}).limit(3000),fetchLikes()]);
+ if(!ps.error)S.posts=(ps.data||[]).map(mapP);S.likes=lk;renderNeighbors()}
+const tAgo=t=>{const s=(Date.now()-t)/1e3;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':s<604800?Math.floor(s/86400)+'d':new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',...(Date.now()-t>300*DAY?{year:'numeric'}:{})})};
+const AVC=["#c4613b","#6d4f85","#2f7a72","#94652c","#4a5f92","#b2473c","#3d7a4a"];
+const ICO={
+ reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/></svg>',
+ upOn:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'};
 async function names(ids){if(!users)return{};try{return await users.profiles(ids)}catch(e){return{}}}
+const pName=(p,nm)=>p.uid===me?(myProf?.display_name||p.name||'You'):(p.name||nm?.[p.uid]?.name||'Neighbor');
+const initials=n=>(String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('')||'N').toUpperCase();
+const avHTML=(uid,name,cls='')=>`<span class="av ${cls}" style="background:${AVC[hsh(uid)%AVC.length]}" aria-hidden="true">${esc(initials(name))}</span>`;
+function pIdx(){const kids={},lk={},mine=new Set();
+ S.posts.forEach(p=>{if(p.parent)(kids[p.parent]??=[]).push(p)});
+ S.likes.forEach(l=>{lk[l.post]=(lk[l.post]||0)+1;if(l.uid===me)mine.add(l.post)});return{kids,lk,mine}}
+const kindL=k=>k==='Roommate'?'Roommate search':k;
+function pActs(p,X,extra=''){const n=X.lk[p.id]||0,on=X.mine.has(p.id);
+ return `<button type="button" data-like="${esc(p.id)}" aria-pressed="${on}" aria-label="${on?'Remove helpful vote':'Mark as helpful'}">${on?ICO.upOn:ICO.up}Helpful${n?' · '+n:''}</button>${extra}${p.uid===me||owner?`<button type="button" data-pdel="${esc(p.id)}">${ICO.del}Delete</button>`:''}${p.uid!==me?`<a href="mailto:${esc(window.HEARTH_CONFIG?.contactEmail||'hearthnycmove@gmail.com')}?subject=${encodeURIComponent('Report a neighbor post '+p.id)}">${ICO.flag}Report</a>`:''}`}
+function replyHTML(r,p,X,nm){const best=p.answer===r.id,h=H[p.hood];
+ const mark=p.uid===me&&r.uid!==me?`<button type="button" data-best="${esc(p.id)}" data-r="${best?'':esc(r.id)}">${ICO.check}${best?'Unmark best answer':'Best answer'}</button>`:'';
+ return `<div class="post${best?' best':''}">${avHTML(r.uid,pName(r,nm),'s')}<div class="pb">${best?`<div class="bestTag">${ICO.check.replace('<svg','<svg width="14" height="14"')} Best answer, picked by the asker</div>`:''}<div class="ph1"><b>${esc(pName(r,nm))}</b>${r.lives?`<span class="live">Lives in ${esc(h?.name||'the area')}</span>`:''}<span class="t">· ${tAgo(r.at)}</span></div><p class="ptx">${esc(r.text)}</p><div class="acts">${pActs(r,X,mark)}</div></div></div>`}
+function postHTML(p,X,nm){const kids=X.kids[p.id]||[],n=kids.length,open=pOpen===p.id,h=H[p.hood],name=pName(p,nm);
+ let thr='';
+ if(open){const rs=[...kids].sort((a,b)=>(b.id===p.answer)-(a.id===p.answer)||(X.lk[b.id]||0)-(X.lk[a.id]||0)||a.at-b.at);
+  thr=`<div class="thr">${rs.map(r=>replyHTML(r,p,X,nm)).join('')||'<p class="small muted" style="margin:6px 0">No replies yet. If you know the answer, help out.</p>'}
+  <form class="rbox" data-rform="${esc(p.id)}"><label class="sr" for="rText">Your reply</label><textarea id="rText" maxlength="1000" rows="2" placeholder="Reply to ${esc(name)}…"></textarea><button type="submit">Reply</button><label class="check small" style="margin:0;flex-basis:100%"><input type="checkbox" id="rLive"> I live in ${esc(h?.name||'this neighborhood')}</label></form></div>`}
+ return `<article class="post" id="post-${esc(p.id)}">${avHTML(p.uid,name)}<div class="pb">
+ <div class="ph1"><b>${esc(name)}</b>${p.lives?`<span class="live">Lives in ${esc(h?.name||'the area')}</span>`:''}<span class="t">· ${tAgo(p.at)}</span></div>
+ <div class="tags" style="margin-top:4px"><span class="tag ${p.kind==='Heads-up'?'a':p.kind==='Question'?'':'n'}">${esc(kindL(p.kind))}</span><a href="#neighbors" class="tag n" style="text-decoration:none" data-pfh="${esc(p.hood)}">${esc(h?.name||p.hood)}${h?', '+esc(h.boro):''}</a>${p.answer?`<span class="tag">${ICO.check.replace('<svg','<svg width="13" height="13" style="vertical-align:-2px"')} Answered</span>`:''}</div>
+ <p class="ptx">${esc(p.text)}</p>
+ <div class="acts"><button type="button" data-popen="${esc(p.id)}" aria-expanded="${open}">${ICO.reply}${n?n+(n>1?' replies':' reply'):'Reply'}</button>${pActs(p,X)}</div>${thr}</div></article>`}
+function pLeaders(X){const pts={},nmOf={},best={};
+ S.posts.forEach(p=>{if(p.name)nmOf[p.uid]=p.name});
+ const tops=Object.fromEntries(S.posts.filter(p=>!p.parent).map(p=>[p.id,p]));
+ S.posts.forEach(p=>{const hood=p.parent?tops[p.parent]?.hood:p.hood;if(pF&&hood!==pF)return;
+  const v=X.lk[p.id]||0,b=p.parent&&tops[p.parent]?.answer===p.id?1:0;if(!v&&!b)return;
+  pts[p.uid]=(pts[p.uid]||0)+v+b*3;best[p.uid]=(best[p.uid]||0)+b});
+ const top=Object.entries(pts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $('#pLeaders').innerHTML=top.length?top.map(([u,s])=>{const n=u===me?(myProf?.display_name||'You'):(nmOf[u]||'Neighbor');return `<div class="ldr">${avHTML(u,n,'s')}<span><b>${esc(n)}</b><br><span class="small muted">${s} helpful point${s>1?'s':''}${best[u]?' · '+best[u]+' best answer'+(best[u]>1?'s':''):''}</span></span></div>`}).join(''):`<p class="small muted" style="margin:0">Answer questions${pF?' about '+esc(H[pF]?.name):''} and earn helpful votes to show up here.</p>`}
+function pAvatar(){const n=mode==='supa'?(session?(myProf?.display_name||'You'):'?'):'You';$('#pAv').outerHTML=avHTML(me,n).replace('class="av ','id="pAv" class="av ');
+ const h=H[$('#pHood').value];$('#pLive').parentElement.lastChild.textContent=' I live in '+(h?.name||'this neighborhood')}
 async function renderNeighbors(){
- $('#pFilter').innerHTML=[['','All'],...HOODS.map(h=>[h.id,h.name])].map(([id,n])=>`<button type="button" data-pf="${id}" aria-pressed="${pF===id}">${esc(n)}</button>`).join('');
- const ps=S.posts.filter(p=>!pF||p.hood===pF).sort((a,b)=>b.at-a.at);
- if(!ps.length){$('#pList').innerHTML='<p class="muted">No conversations here yet. Be the first to ask.</p>';return}
- const nm=await names([...new Set(ps.map(p=>p.uid))]);
- $('#pList').innerHTML=ps.map(p=>`<div class="post"><div class="tags"><span class="tag n">${esc(p.kind)}</span><span class="tag n">${esc(H[p.hood]?.name)}</span></div><p style="margin:8px 0 4px">${esc(p.text)}</p><span class="who">${esc(p.uid===me?'You':p.name||nm[p.uid]?.name||'A neighbor')} · ${ago(p.at)}</span></div>`).join('')}
-$('#pForm').addEventListener('submit',async e=>{e.preventDefault();if(needAuth())return;const text=$('#pText').value.trim();if(!text)return toast('Write a message first.');
- try{await put('posts','p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{hood:$('#pHood').value,kind:$('#pKind').value,text:text.slice(0,600),uid:me,at:Date.now()});$('#pText').value='';toast('Posted to the neighborhood.')}catch(err){toast('Could not post. Please try again.')}});
+ $('#pFilter').innerHTML=hoodPick('pf',pF,'All of NYC');
+ $('#pKinds').innerHTML=[['','Everything'],['Question','Questions'],['Tip','Tips'],['Heads-up','Heads-ups'],['Roommate','Roommates']].map(([k,n])=>`<button type="button" data-pk="${k}" aria-pressed="${pKind===k}">${n}</button>`).join('');
+ $$('#pTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.ptab===pTab));
+ pAvatar();
+ const X=pIdx(),q=pQ.trim().toLowerCase();
+ let ps=S.posts.filter(p=>!p.parent&&(!pF||p.hood===pF)&&(!pKind||p.kind===pKind)&&(!q||[p.text,H[p.hood]?.name,...(X.kids[p.id]||[]).map(r=>r.text)].join(' ').toLowerCase().includes(q)));
+ if(pTab==='open')ps=ps.filter(p=>p.kind==='Question'&&!p.answer&&!(X.kids[p.id]||[]).length);
+ const score=p=>(X.lk[p.id]||0)*2+(p.answer?3:0)+(X.kids[p.id]||[]).reduce((a,r)=>a+1+(X.lk[r.id]||0),0);
+ ps.sort(pTab==='top'?(a,b)=>score(b)-score(a)||b.at-a.at:(a,b)=>b.at-a.at);
+ pLeaders(X);
+ const draft=$('#rText')?.value,focus=document.activeElement?.id==='rText',live=$('#rLive')?.checked;
+ const where=pF?esc(H[pF]?.name):'NYC';
+ if(!ps.length){$('#pList').innerHTML=`<div class="panel" style="margin-top:16px;text-align:center"><p style="margin:0 0 10px"><b>${q?`Nothing yet about “${esc(pQ.trim())}”${pF?' in '+where:''}.`:pTab==='open'?`Every question${pF?' about '+where:''} has an answer. Nice work, neighbors.`:`No conversations${pF?' about '+where:''} yet.`}</b></p><p class="small muted" style="margin:0 0 12px">${q?'Ask it as a new question and neighbors will answer.':'Be the first to ask. People who live there are happy to help.'}</p><button type="button" data-askq="1">Ask a question</button></div>`;return}
+ const nm=await names([...new Set(S.posts.map(p=>p.uid))]);
+ $('#pList').innerHTML=ps.slice(0,pShow).map(p=>postHTML(p,X,nm)).join('')+(ps.length>pShow?`<div class="btns" style="justify-content:center"><button type="button" class="ghost" data-pmore="1">Show more</button></div>`:'');
+ if($('#rText')){if(draft)$('#rText').value=draft;if(live)$('#rLive').checked=true;if(focus)$('#rText').focus()}}
+$('#pHood').addEventListener('change',()=>pAvatar());
+$('#pText').addEventListener('input',e=>{$('#pCount').textContent=e.target.value.length+' / 1000'});
+$('#pQ').addEventListener('input',e=>{pQ=e.target.value;clearTimeout(pQ.t);clearTimeout(renderNeighbors.t);renderNeighbors.t=setTimeout(renderNeighbors,200)});
+$('#pForm').addEventListener('submit',async e=>{e.preventDefault();if(needAuth())return;const text=$('#pText').value.trim();if(!text)return toast('Write something first.');
+ if(isBanned())return toast('Your account can no longer post.');if(!$('#pHood').value){$('#pHood').focus();return toast('Pick the neighborhood your post is about.')}
+ $('#pGo').disabled=true;
+ try{await put('posts','p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{hood:$('#pHood').value,kind:$('#pKind').value,text:text.slice(0,1000),uid:me,at:Date.now(),lives:$('#pLive').checked,parent:null,answer:null});
+  $('#pText').value='';$('#pCount').textContent='0 / 1000';$('#pLive').checked=false;pTab='latest';pKind='';pQ='';$('#pQ').value='';renderNeighbors();toast('Posted. Neighbors can reply now.')}
+ catch(err){toast('Could not post. Please try again.')}finally{$('#pGo').disabled=false}});
+$('#pList').addEventListener('submit',async e=>{const f=e.target.closest('[data-rform]');if(!f)return;e.preventDefault();if(needAuth())return;
+ const pid=f.dataset.rform,par=S.posts.find(p=>p.id===pid),text=$('#rText').value.trim();if(!par)return;if(!text)return toast('Write a reply first.');
+ const b=f.querySelector('button');b.disabled=true;
+ try{await put('posts','r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{hood:par.hood,kind:'Reply',text:text.slice(0,1000),uid:me,at:Date.now(),lives:$('#rLive').checked,parent:pid,answer:null});
+  pOpen=pid;if($('#rText'))$('#rText').value='';renderNeighbors();toast('Reply posted.')}
+ catch(err){b.disabled=false;toast('Could not reply. Please try again.')}});
+$('#v-neighbors').addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(d.ptab){pTab=d.ptab;pShow=30;return renderNeighbors()}
+ if(d.pk!==undefined){pKind=d.pk;pShow=30;return renderNeighbors()}
+ if(d.pfh){e.preventDefault();pF=d.pfh;$('#pHood').value=pF;pShow=30;renderNeighbors();return $('#v-neighbors').scrollIntoView({behavior:'smooth'})}
+ if(d.pmore){pShow+=30;return renderNeighbors()}
+ if(d.askq){$('#pKind').value='Question';if(pF)$('#pHood').value=pF;if(pQ.trim()&&!$('#pText').value)$('#pText').value=pQ.trim();pAvatar();$('#pText').focus();return $('#pForm').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(d.popen){pOpen=pOpen===d.popen?null:d.popen;await renderNeighbors();if(pOpen)$('#rText')?.focus({preventScroll:true});return}
+ if(d.like){if(needAuth())return;const id=d.like,key=id+'__'+me,had=S.likes.some(l=>l.id===key);
+  if(mode==='supa'){S.likes=had?S.likes.filter(l=>l.id!==key):[...S.likes,{id:key,post:id,uid:me}];renderNeighbors()}
+  try{had?await del('likes',key):await put('likes',key,{post:id,uid:me,at:Date.now()})}catch(err){toast('Could not save your vote. Please try again.');if(mode==='supa')loadPosts()}return}
+ if(d.best!==undefined){if(needAuth())return;const rid=d.r||null;
+  try{if(mode==='supa'){const r=await SB.rpc('mark_best_answer',{p_post:d.best,p_reply:rid});if(r.error)throw r.error;await loadPosts()}else await patch('posts',d.best,{answer:rid});toast(rid?'Marked as the best answer. Thanks for closing the loop.':'Best answer cleared.')}
+  catch(err){toast(err.message||'Could not save. Please try again.')}return}
+ if(d.pdel){const p=S.posts.find(x=>x.id===d.pdel);if(!p)return;if(!confirm(p.parent?'Delete this reply?':'Delete this post? Its replies will be deleted too.'))return;
+  try{await del('posts',p.id);if(pOpen===p.id)pOpen=null;toast('Deleted.')}catch(err){toast('Could not delete. Please try again.')}return}});
+setInterval(()=>{if(mode==='supa'&&location.hash==='#neighbors'&&!document.hidden&&!document.activeElement?.closest?.('#v-neighbors form'))loadPosts()},30000);
 
 /* ---------- trust ---------- */
 function renderTrust(){
@@ -894,8 +1168,10 @@ const VIEWS=['homes','history','safety','commute','nearby','neighbors','trust','
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'homes';
  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
 function render(){renderHomes();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();renderAlerts();renderInbox();if(openId&&!$('#ov').hidden)detail(openId)}
-const opts=HOODS.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('');
-$('#fHood').insertAdjacentHTML('beforeend',opts);$('#alHood').insertAdjacentHTML('beforeend',opts);$('#lHood').innerHTML=opts;$('#pHood').innerHTML=opts;
+const opts=hoodOpts('');
+document.addEventListener('change',e=>{const k=e.target.dataset?.pick;if(!k)return;const v=e.target.value;
+ if(k==='hh'){hHood=v;renderHistory()}else if(k==='sh'){sHood=v;store('sHood',v);if(safState==='ok'&&(!SAF[v]||SAF[v].loading))hoodSaf(H[v]).then(r=>{SAF[v]=r;renderSafety()}).catch(()=>{});renderSafety()}else if(k==='nh'){nHood=v;store('nHood',v);renderNearby()}else if(k==='pf'){pF=v;pShow=30;if(v)$('#pHood').value=v;renderNeighbors()}});
+$('#fHood').insertAdjacentHTML('beforeend',opts);$('#alHood').insertAdjacentHTML('beforeend',opts);$('#lHood').innerHTML=opts;$('#pHood').innerHTML='<option value="">Pick a neighborhood…</option>'+opts;
 const readF=()=>{const was=F.hood;F.hood=$('#fHood').value;if(F.hood!==was){if(F.hood){const h=H[F.hood];vb=fitBox((h.x-1.6)*K,(h.y-1.6)*K,(h.x+1.6)*K,(h.y+1.6)*K)}else vb=fitAll();fitReal(F.hood)}F.beds=$('#fBeds').value;F.max=$('#fMax').value;F.ver=$('#fVer').checked;F.sort=$('#fSort').value;renderHomes()};
 ['#fHood','#fBeds','#fMax','#fVer','#fSort'].forEach(s=>$(s).addEventListener('input',readF));
 $('#goSearch').onclick=()=>{readF();$('#resTitle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
@@ -911,8 +1187,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
  if(d.sh){sHood=d.sh;store('sHood',sHood);return renderSafety()}
  if(d.nh){nHood=d.nh;store('nHood',nHood);return renderNearby()}
  if(d.nk!==undefined){nKind=d.nk;return renderNearby()}
- if(d.pf!==undefined){pF=d.pf;return renderNeighbors()}
- if(d.ph){pF=d.ph;$('#pHood').value=d.ph}
+ if(d.ph){pF=d.ph;$('#pHood').value=d.ph;pOpen=null}
  if(d.gohood){$('#fHood').value=d.gohood;readF()}
  if(d.rm!==undefined){CM.dests.splice(+d.rm,1);return saveCM()}
  if(d.open)return detail(d.open);
@@ -1080,7 +1355,7 @@ async function loadSB(){
   session?SB.from('reports').select('*').limit(5000):none,
   SB.from('confirmations').select('*').limit(10000),
   SB.from('ledger').select('*').order('created_at',{ascending:false}).limit(1000),
-  SB.from('posts').select('*,profiles(display_name)').order('created_at',{ascending:false}).limit(500),
+  SB.from('posts').select('*,profiles(display_name)').order('created_at',{ascending:false}).limit(3000),
   session?SB.from('listing_proofs').select('*'):none,
   SB.from('listing_photos').select('listing_id,path,position').order('position').limit(20000)]);
  const proofs=Object.fromEntries((pf.data||[]).map(x=>[x.listing_id,x]));
@@ -1089,14 +1364,15 @@ async function loadSB(){
  S.reports=(rp.data||[]).map(r=>({listingId:r.listing_id,uid:r.reporter_id,reason:r.reason,note:r.note,at:Date.parse(r.created_at)}));
  S.confirms=(cf.data||[]).map(r=>({listingId:r.listing_id,uid:r.user_id,at:Date.parse(r.created_at)}));
  S.ledger=(lg.data||[]).map(r=>({listingId:r.listing_id,title:r.title,action:r.action,why:r.why,at:Date.parse(r.created_at)}));
- S.posts=(ps.data||[]).map(r=>({id:r.id,hood:r.hood,kind:r.kind,text:r.body,uid:r.user_id,name:r.profiles?.display_name||'',at:Date.parse(r.created_at)}));
+ S.posts=(ps.data||[]).map(mapP);S.likes=await fetchLikes();
  S.bans=[];
  $('#authBtn').textContent=session?(myProf?.display_name||'Account'):'Sign in';render();
  await Promise.all([loadAlerts(),loadInbox()]);if(session&&!alertNudge.done){alertNudge.done=1;alertNudge()}}
 async function sbPut(coll,doc){let r;
  if(coll==='reports')r=await SB.from('reports').insert({listing_id:doc.listingId,reporter_id:me,reason:doc.reason,note:doc.note||null});
  else if(coll==='confirms')r=await SB.from('confirmations').insert({listing_id:doc.listingId,user_id:me});
- else if(coll==='posts')r=await SB.from('posts').insert({user_id:me,hood:doc.hood,kind:doc.kind,body:doc.text});
+ else if(coll==='posts'){r=await SB.from('posts').insert({user_id:me,hood:doc.hood,kind:doc.kind,body:doc.text,parent_id:doc.parent||null,lives_here:!!doc.lives});if(r.error)throw r.error;return loadPosts()}
+ else if(coll==='likes'){r=await SB.from('post_likes').insert({post_id:doc.post,user_id:me});if(r.error&&r.error.code!=='23505')throw r.error;return loadPosts()}
  else if(coll==='listings'){r=await SB.from('listings').insert({owner_id:me,building:doc.complex,title:doc.title,poster_role:doc.role,hood:doc.hood,address:doc.addr,beds:doc.beds,baths:doc.baths,sqft:doc.sqft||null,rent:doc.rent,deposit:doc.dep,available_on:doc.availDate,description:doc.desc||null,phone:doc.phone||null,email:doc.email||null}).select('id').single();
   if(r.error)throw r.error;const lid=r.data.id;r=await SB.from('listing_proofs').insert({listing_id:lid,proof_type:doc.proof,proof_no:doc.proofNo});if(r.error)throw r.error;
   if(doc.files?.length){const n=await uploadPhotos(lid,doc.files,0,m=>$('#lStatus').textContent=m);if(n<doc.files.length)toast(`${doc.files.length-n} photo${doc.files.length-n>1?'s':''} could not be uploaded. Add them from Your listings.`)}

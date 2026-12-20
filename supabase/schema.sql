@@ -406,3 +406,59 @@ create trigger tours_activity after insert on public.tours for each row execute 
 revoke execute on function public.after_thread_activity() from public, anon, authenticated;
 revoke execute on function public.my_alert_count() from public, anon;
 revoke execute on function public.in_thread(uuid) from public, anon;
+
+-- ---------- Neighbors board: replies, helpful votes, "lives here", best answer ----------
+alter table public.posts
+  add column parent_id uuid references public.posts(id) on delete cascade,
+  add column lives_here boolean not null default false,
+  add column answer_id uuid references public.posts(id) on delete set null;
+alter table public.posts drop constraint if exists posts_kind_check;
+alter table public.posts add constraint posts_kind_check check (kind in ('Question','Tip','Heads-up','Roommate','Reply'));
+alter table public.posts drop constraint if exists posts_body_check;
+alter table public.posts add constraint posts_body_check check (char_length(trim(body)) between 1 and 1000);
+create index if not exists posts_parent_idx on public.posts(parent_id);
+
+-- Replies always belong to a top-level post, share its neighborhood and are marked 'Reply'.
+create function public.before_post() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare par public.posts;
+begin
+  new.answer_id := null;
+  if new.parent_id is not null then
+    select * into par from public.posts where id = new.parent_id;
+    if par.id is null then raise exception 'That post was removed.'; end if;
+    if par.parent_id is not null then
+      select * into par from public.posts where id = par.parent_id;
+      new.parent_id := par.id;
+    end if;
+    new.hood := par.hood; new.kind := 'Reply';
+  elsif new.kind = 'Reply' then raise exception 'Choose what kind of post this is.';
+  end if;
+  return new;
+end $$;
+create trigger posts_before_insert before insert on public.posts for each row execute function public.before_post();
+revoke execute on function public.before_post() from public, anon, authenticated;
+
+create table public.post_likes (
+  post_id uuid not null references public.posts(id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+alter table public.post_likes enable row level security;
+create policy "helpful votes are public" on public.post_likes for select using (true);
+create policy "vote as yourself" on public.post_likes for insert to authenticated with check (user_id = auth.uid() and not public.is_banned());
+create policy "remove own vote" on public.post_likes for delete to authenticated using (user_id = auth.uid());
+
+-- The person who asked picks (or clears) the best answer among the replies.
+create function public.mark_best_answer(p_post uuid, p_reply uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_reply is not null and not exists (select 1 from public.posts where id = p_reply and parent_id = p_post) then
+    raise exception 'That reply is not part of this conversation.';
+  end if;
+  update public.posts set answer_id = p_reply where id = p_post and parent_id is null and user_id = auth.uid();
+  if not found then raise exception 'Only the person who posted can choose the best answer.'; end if;
+end $$;
+revoke execute on function public.mark_best_answer(uuid, uuid) from public, anon;
+grant execute on function public.mark_best_answer(uuid, uuid) to authenticated;
