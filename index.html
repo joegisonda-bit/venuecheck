@@ -123,7 +123,7 @@ label>.cb{margin-top:5px;font-weight:400}
 .mapbox{position:sticky;top:76px;height:calc(100vh - 100px);min-height:440px;border-radius:20px;overflow:hidden;background:light-dark(#f7ebe2,#221815);border:1px solid var(--line)}
 .split.list{grid-template-columns:minmax(0,1fr)}.split.list .mapbox{display:none}
 .split.map{grid-template-columns:minmax(0,1fr)}.split.map>.grid{display:none}.split.map .mapbox{position:relative;top:0;height:72vh}
-@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;height:62vh;min-height:380px}}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;height:46vh;min-height:300px}}
 #map{display:block;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none}
 #map.drag{cursor:grabbing}
 #map .pin{cursor:pointer}
@@ -259,6 +259,8 @@ footer{background:#2b1a17;color:#f7ece6}
 footer a{color:var(--sun)}
 .seg{display:flex;gap:4px;background:#f3ebe4;border-radius:999px;padding:4px;margin:6px 0 14px}.seg button{flex:1;background:none;color:#5b463f;box-shadow:none;border-radius:999px;padding:7px 10px;font-weight:600}.seg button[aria-pressed=true]{background:#fff;color:#2e211d;box-shadow:0 1px 3px #0002}
 .auth{max-width:420px}
+.gTabs{margin:0 0 18px;overflow-x:auto;scrollbar-width:none}.gTabs a{flex:none;padding:12px 14px;white-space:nowrap;color:var(--muted);font-weight:700;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}.gTabs a[aria-selected=true]{color:var(--ink);border-color:var(--coral)}
+@media(max-width:600px){.gTabs a{padding:10px 9px;font-size:15px}}
 .fitLink{display:inline-block;margin-top:14px;color:#2b1a17;text-decoration:none;background:rgb(255 255 255/.85);padding:10px 16px;border-radius:999px;font-size:15px}
 .fitLink:hover{background:#fff}
 .mtGrid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
@@ -313,7 +315,7 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
  <div class="bar">
   <a class="logo" href="#homes"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 14 15 4l11 10v12H4z" fill="#f2694b"/><path d="M15 25c-4-3-6.5-5-6.5-7.6a3.3 3.3 0 0 1 6.5-1 3.3 3.3 0 0 1 6.5 1C21.5 20 19 22 15 25z" fill="#fff"/></svg>Hearth</a>
   <nav class="scroll" aria-label="Sections">
-   <a href="#homes">Homes</a><a href="#match">Where to live</a><a href="#history">Rent history</a><a href="#safety">Safety</a><a href="#commute">Commute</a><a href="#nearby">Things to do</a><a href="#neighbors">Neighbors</a><a href="#trust">Trust</a>
+   <a href="#homes">Homes</a><a href="#history">Neighborhoods</a><a href="#neighbors">Ask neighbors</a>
   </nav>
   <a class="btn ghost" id="inboxBtn" href="#inbox" hidden>Inbox <span class="badge" id="inboxN" hidden></span></a><button type="button" class="ghost" id="authBtn" hidden>Sign in</button><a class="btn" href="#list">List your building</a>
  </div>
@@ -326,33 +328,29 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
   <svg class="art" id="heroArt" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div class="in">
    <h1>Find a New York apartment without the broker.</h1>
-   <p class="lead">Every apartment is posted by the building itself. No brokers, no broker fees, and New Yorkers keep the listings honest.</p>
-   <div class="promise"><span>$0 broker fees, always</span><span>Owner-verified buildings</span><span>Fake listings removed in public</span></div>
+   <p class="lead">Every home is posted by the building itself. No brokers. No fees.</p>
+   
    <div class="search" role="search">
     <label>Neighborhood<select id="fHood"><option value="">Anywhere</option></select></label>
     <label>Bedrooms<select id="fBeds"><option value="">Any</option><option value="0">Studio</option><option value="1">1</option><option value="2">2</option><option value="3">3+</option></select></label>
     <label>Max rent<input id="fMax" type="number" inputmode="numeric" min="0" step="50" placeholder="No limit"></label>
     <button class="go" id="goSearch" type="button">Show homes</button>
    </div>
-   <a class="fitLink" href="#match">Not sure where to look? <b>Find the neighborhoods that fit you →</b></a>
+   <a class="fitLink" href="#match">Not sure where? <b>Find neighborhoods that fit you →</b></a>
   </div>
  </section>
  <section class="band" id="hBand"><div class="wrap">
   <div class="tabs hTabs" id="hTabs" role="tablist" aria-label="What to browse"><button type="button" role="tab" data-ht="homes" aria-selected="true">Homes for rent</button><button type="button" role="tab" data-ht="fit" aria-selected="false">Neighborhoods that fit me</button></div>
   <div class="toolbar">
-   <div><h2 id="resTitle" style="margin:0">Homes for rent</h2><span class="small muted" id="resSub"></span></div>
+   <div><h2 id="resTitle" style="margin:0" class="sr">Homes for rent</h2><span class="small muted" id="resSub"></span></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-    <label class="check" style="padding:0"><input type="checkbox" id="fVer">Verified buildings only</label>
+    <label class="check" style="padding:0"><input type="checkbox" id="fVer">Verified only</label>
     <select id="fSort" aria-label="Sort" style="width:auto"><option value="new">Newest</option><option value="low">Rent: low to high</option><option value="high">Rent: high to low</option><option value="commute">Shortest commute</option><option value="trust">Most confirmed real</option></select>
    </div>
   </div>
-  <div class="chips" role="group" aria-label="Layout"><button type="button" data-mm="split" aria-pressed="true">Map and list</button><button type="button" data-mm="list" aria-pressed="false">List only</button><button type="button" data-mm="map" aria-pressed="false">Map only</button></div>
   <div class="split" id="split">
    <div class="mapbox" id="mapbox">
     <svg id="map" role="group" aria-label="Map of homes for rent. Drag to move, use the buttons to zoom."></svg>
-    <div class="mapbar">
-     <label class="check"><input type="checkbox" id="mArea">Only list homes in map view</label>
-    </div>
     <div class="mapctl"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zFit" aria-label="Show whole city" style="font-size:15px">All</button></div>
     <div class="mapcard" id="mapCard" hidden></div>
     <div class="legend" id="mLegend" hidden></div>
@@ -382,14 +380,14 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
   </div>
   <div class="panel" id="alertBox" style="margin-top:22px">
    <h3 style="margin-top:0">Get first dibs on new homes</h3>
-   <p class="small muted" style="margin-top:0">Save a search and new homes that match show up here the moment you sign in. <span id="wlCount"></span></p>
-   <div class="fg3"><label>Neighborhood<select id="alHood"><option value="">Anywhere</option></select></label>
+   <p class="small muted" style="margin-top:0">Save your search above. New homes that match show up here when you sign in. <span id="wlCount"></span></p>
+   <div class="fg3" hidden><label>Neighborhood<select id="alHood"><option value="">Anywhere</option></select></label>
     <label>Max rent<input id="alMax" type="number" inputmode="numeric" min="300" max="50000" step="50" placeholder="No limit"></label>
     <label>Bedrooms<select id="alBeds"><option value="">Any</option><option value="0">Studio or more</option><option value="1">1 or more</option><option value="2">2 or more</option><option value="3">3 or more</option></select></label></div>
    <div class="btns"><button type="button" id="alSave">Save this search</button><span class="small muted" id="alMsg" role="status"></span></div>
    <div id="myAlerts"></div>
   </div>
-  <p class="note" id="hNote">Sample listings and recent rents for illustration. Neighborhoods, subway lines, places and NYPD data are real.</p>
+  <p class="note small" id="hNote">Sample listings and recent rents for illustration. Neighborhoods, subway lines, places and NYPD data are real.</p>
  </div></section>
 </div>
 
@@ -402,8 +400,9 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
 
 <!-- HISTORY -->
 <div class="view band" id="v-history" hidden><div class="wrap">
- <h2>What people actually paid nearby</h2>
- <p class="muted" style="max-width:62ch">Recently rented and sold homes, so you know a fair price before you tour. A listing far below these numbers is the most common sign of a bait listing.</p>
+ <div class="tabs gTabs" role="tablist" aria-label="Neighborhood guide"></div>
+ <h2>What people actually paid</h2>
+ <p class="muted" style="max-width:62ch">Know a fair price before you tour. A listing far below these numbers is usually a scam.</p>
  <div class="chips" id="hChips"></div>
  <div class="cols">
   <div class="panel"><h3>Typical rent by size</h3><p class="small muted" id="hMedSub"></p><div class="rows" id="hMed"></div></div>
@@ -411,13 +410,15 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
  </div>
  <h3 style="margin-top:28px">Recently rented &amp; sold</h3>
  <div class="scroll"><table class="stack" id="hTable"><thead><tr><th>Address</th><th>Neighborhood</th><th>Size</th><th>Outcome</th><th class="n">Price</th><th class="n">Days listed</th><th>Closed</th></tr></thead><tbody></tbody></table></div>
+ <div class="btns" style="justify-content:center"><button type="button" class="ghost" id="hMore" onclick="hN+=40;renderHistory()" hidden>Show more</button></div>
  <p class="note">Sample records for now. Rents will come from leases closed on Hearth and sales from NYC Department of Finance rolling sales.</p>
 </div></div>
 
 <!-- SAFETY -->
 <div class="view band" id="v-safety" hidden><div class="wrap">
+ <div class="tabs gTabs" role="tablist" aria-label="Neighborhood guide"></div>
  <h2>How safe does it feel to live here?</h2>
- <p class="muted" style="max-width:62ch">Crime complaints reported to the NYPD within half a mile of each neighborhood's center this year, live from NYC Open Data. Numbers tell part of the story, so read what neighbors say too.</p>
+ <p class="muted" style="max-width:62ch">NYPD crime complaints within half a mile, this year, live from NYC Open Data.</p>
  <div class="chips" id="sChips"></div>
  <div class="cols">
   <div class="panel"><h3>Every neighborhood, side by side</h3><p class="small muted">All complaints within ½ mile, this year to date. The black line is the average of these neighborhoods.</p><div class="rows" id="sAll"></div></div>
@@ -428,8 +429,9 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
 
 <!-- COMMUTE -->
 <div class="view band" id="v-commute" hidden><div class="wrap">
- <h2>Your daily commute, from every neighborhood</h2>
- <p class="muted" style="max-width:62ch">Add where you go each week. Every listing then shows your real door-to-door time, and you can compare neighborhoods here.</p>
+ <div class="tabs gTabs" role="tablist" aria-label="Neighborhood guide"></div>
+ <h2>Your daily commute</h2>
+ <p class="muted" style="max-width:62ch">Add where you go each week. Every home then shows your travel time.</p>
  <div class="cols">
   <div class="panel">
    <h3>Where you go</h3>
@@ -448,8 +450,9 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
 
 <!-- NEARBY -->
 <div class="view band" id="v-nearby" hidden><div class="wrap">
- <h2>What there is to do around here</h2>
- <p class="muted" style="max-width:62ch">Parks, culture, food and nightlife in each neighborhood, plus the subway lines that get you everywhere else.</p>
+ <div class="tabs gTabs" role="tablist" aria-label="Neighborhood guide"></div>
+ <h2>Things to do</h2>
+ <p class="muted" style="max-width:62ch">Parks, culture, food and nightlife, plus the subway lines nearby.</p>
  <div class="chips" id="nHoods"></div>
  <div class="chips" id="nKinds"></div>
  <div class="cols" id="nOut"></div>
@@ -459,7 +462,7 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
 <!-- NEIGHBORS -->
 <div class="view band" id="v-neighbors" hidden><div class="wrap">
  <h2>Ask the people who already live there</h2>
- <p class="muted" style="max-width:66ch">Real questions, real answers from New Yorkers. Ask about a block, a building, the noise, the commute, anything. People who live in the neighborhood are marked, and the person who asked picks the best answer.</p>
+ <p class="muted" style="max-width:66ch">Ask about a block, a building, the noise, anything. Locals are marked.</p>
  <div class="nb">
   <div class="nbMain">
    <form class="panel cmp" id="pForm">
@@ -549,7 +552,7 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
  <div><h3 style="color:#fff">Hearth</h3><p>New York apartments from the buildings themselves. No brokers, no broker fees, no bait.</p></div>
  <div><b>Renting safely</b><p class="small">Never pay a deposit before you tour. Never wire money or pay in gift cards. In NYC, application fees are capped at $20, and under the FARE Act renters don't pay for a broker the landlord hired.</p></div>
  <div><b>Emergencies</b><p class="small">If you are in danger, call 911. Report illegal rental fees or scams to NYC's Department of Consumer and Worker Protection through 311.</p></div>
-</div><div class="wrap legal"><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy policy</a><a href="mailto:hearthnycmove@gmail.com">Contact us</a><span>Hearth, New York City</span></div></footer>
+</div><div class="wrap legal"><a href="#trust">How we stop scams</a><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy policy</a><a href="mailto:hearthnycmove@gmail.com">Contact us</a><span>Hearth, New York City</span></div></footer>
 
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheet"></div></div>
 <div class="ov" id="rov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rTitle"><button class="x" type="button" id="rClose" aria-label="Close">×</button><form class="pad" id="rForm">
@@ -797,7 +800,7 @@ function combo(sel){if(!sel||sel.dataset.cb||sel.multiple)return;sel.dataset.cb=
  function close(){ul.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');act=-1;typed=false}
  function pick(i){close();if(i&&i.v!==VALD.get.call(sel)){VALD.set.call(sel,i.v);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}inp.value=curLabel()}
  inp.addEventListener('focus',()=>{typed=false;act=-1;draw();inp.select();requestAnimationFrame(()=>{if(!typed)inp.select()})});
- inp.addEventListener('mousedown',e=>{if(document.activeElement===inp&&ul.hidden){e.preventDefault();typed=false;act=-1;draw();inp.select()}});
+ let msel=false;inp.addEventListener('mousedown',e=>{if(document.activeElement===inp&&ul.hidden){e.preventDefault();typed=false;act=-1;draw();inp.select();msel=true}});inp.addEventListener('mouseup',e=>{if(msel){msel=false;e.preventDefault();inp.select()}});
  inp.addEventListener('input',()=>{typed=true;act=inp.value.trim()?0:-1;draw()});
  inp.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(ul.hidden)draw();act=Math.max(0,Math.min(shown.length-1,act+(e.key==='ArrowDown'?1:-1)));draw()}
@@ -933,7 +936,7 @@ function heroArt(){const g=420;let s=`<defs><linearGradient id="hs" x1="0" y1="0
 /* ---------- homes ---------- */
 const F={hood:'',beds:'',max:'',ver:false,sort:'new'};
 function visible(){return allListings().map(l=>({l,t:trust(l)})).filter(({l,t})=>!t.removed&&!t.review&&!l.rentedAt)}
-function badges(l,t){let b=`<span class="tag">$0 broker fee</span>`;
+function badges(l,t){let b='';
  b+=t.verified?`<span class="tag">Verified ${esc(l.role||'owner').toLowerCase()}</span>`:`<span class="tag a">Verification pending</span>`;
  if(t.f.flag==='low')b+=`<span class="tag w">${Math.round((1-t.f.r)*100)}% below recent rents</span>`;
  if(t.reports>0)b+=`<span class="tag w">${t.reports} report${t.reports>1?'s':''}</span>`;
@@ -943,15 +946,15 @@ function renderHomes(){
  const so={new:(x,y)=>y.l.at-x.l.at,low:(x,y)=>x.l.rent-y.l.rent,high:(x,y)=>y.l.rent-x.l.rent,commute:(x,y)=>weekly(x.l.hood)-weekly(y.l.hood),trust:(x,y)=>y.t.conf-x.t.conf}[F.sort];a.sort(so);
  $('#resTitle').textContent=(F.hood?'Homes in '+areaIn(F.hood):'Homes for rent');
  HA=a;drawMap();
- if($('#mArea').checked)a=a.filter(({l})=>inView(l));
- $('#resSub').textContent=a.length+' home'+(a.length===1?'':'s')+($('#mArea').checked?' in map view':'')+', all with no broker fee';
+ if(false)a=a.filter(({l})=>inView(l));
+ $('#resSub').textContent=a.length+' home'+(a.length===1?'':'s')+(false?' in map view':'');
  const c1=CM.dests[0];
  $('#list').innerHTML=a.length?a.map(({l,t})=>{const cm=c1?commuteFor(l.hood)[0]:null;return `<button class="card" type="button" data-id="${esc(l.id)}">${l.photos?.length?`<img class="ph" src="${esc(l.photos[0])}" alt="" loading="lazy">`:cardArt(l)}<div class="b"><div class="price">${money(l.rent)}<small> /month</small></div><b>${esc(l.title)}</b><span class="small muted">${esc(l.complex)} · ${esc(H[l.hood]?.name)} · ${bedL(l.beds)}, ${l.baths} bath${l.sqft?' · '+l.sqft+' sq ft':''}</span>${cm?`<span class="small">${cm.m} min to ${esc(P[cm.d.place].name)} ${modeL[cm.d.mode]}</span>`:''}<div class="tags">${badges(l,t)}</div></div></button>`}).join(''):!visible().length?`<div class="empty"><h3>Hearth just opened</h3><p class="muted" style="max-width:52ch;margin-inline:auto">Buildings are joining now, and every home will be posted by the people who own or manage it, with no broker fee. While you wait, explore safety, commutes and things to do in each neighborhood.</p><div class="btns" style="justify-content:center"><a class="btn" href="#list">List your building free</a><a class="btn ghost" href="#safety">Check a neighborhood</a></div></div>`:`<div class="empty"><h3>No homes match yet</h3><p class="muted">Try another neighborhood or a higher rent.</p></div>`;
 }
 
 /* ---------- map ---------- */
 const K=40;
-let vb={x:-400,y:-400,w:800,h:800},HA=[],sel=null,hov=null,mapMode=store('mapMode')||'split',LM=null,LG=null;
+let vb={x:-400,y:-400,w:800,h:800},HA=[],sel=null,hov=null,mapMode='split',LM=null,LG=null;
 const lkm=l=>{const h=H[l.hood],sib=allListings().filter(x=>x.hood===l.hood).map(x=>x.id).sort(),i=sib.indexOf(l.id),n=sib.length,a=i/n*6.283+(hsh(l.hood)%7)*.4,r=n>1?.42:0;return{x:h.x+Math.cos(a)*r,y:h.y+.12+Math.sin(a)*r*.8}};
 const lpos=l=>{const k=lkm(l);return{x:k.x*K,y:k.y*K}};
 const llOf=l=>{const k=lkm(l);return{lat:40.73-k.y/111,lng:k.x/84.2-73.95}};
@@ -1007,11 +1010,11 @@ function initReal(){if(LM||!window.L)return;
  L.control.zoom({position:'topright'}).addTo(LM);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(LM);
  LG=L.layerGroup().addTo(LM);
- LM.on('moveend',()=>{if($('#mArea').checked)renderHomes()});LM.on('click',()=>{sel=null;drawMap()});
+ LM.on('moveend',()=>{if(false)renderHomes()});LM.on('click',()=>{sel=null;drawMap()});
  if(HT==='fit'){fitBounds();setTimeout(()=>{LM.invalidateSize();fitBounds()},300)}else fitReal(F.hood);drawMap()}
 function fitReal(hood){if(!LM)return;if(hood?.startsWith('b:'))return LM.fitBounds(HOODS.filter(h=>inArea(h.id,hood)).map(h=>[h.lat,h.lng]),{padding:[30,30]});if(hood){const h=H[hood];LM.setView([h.lat,h.lng],15)}else LM.fitBounds(HOODS.map(h=>[h.lat,h.lng]),{padding:[30,30]})}
 {const im=new Image();im.onload=()=>{if(window.L)initReal()};im.src='https://tile.openstreetmap.org/11/603/769.png'}
-function setVB(n){n.w=Math.min(2400,Math.max(120,n.w));n.h=n.w*ar();vb=n;drawMap();if($('#mArea').checked)renderHomes()}
+function setVB(n){n.w=Math.min(2400,Math.max(120,n.w));n.h=n.w*ar();vb=n;drawMap();if(false)renderHomes()}
 function zoom(f,cx,cy){const nw=vb.w*f;cx??=vb.x+vb.w/2;cy??=vb.y+vb.h/2;setVB({x:cx-(cx-vb.x)*f,y:cy-(cy-vb.y)*f,w:nw})}
 function focusOn(x,y,w){setVB({x:x-w/2,y:y-w*ar()/2,w})}
 const toSvg=(cx,cy)=>{const r=svgM.getBoundingClientRect(),s=upp();return{x:vb.x+(cx-r.left)*s,y:vb.y+(cy-r.top)*s}};
@@ -1019,7 +1022,7 @@ let drag=null;
 svgM.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false};svgM.setPointerCapture(e.pointerId)});
 svgM.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;svgM.classList.add('drag')}if(drag.moved){const s=upp();vb.x=drag.vx-dx*s;vb.y=drag.vy-dy*s;drawMap()}});
 svgM.addEventListener('pointerup',e=>{const d=drag;drag=null;svgM.classList.remove('drag');if(!d)return;
- if(d.moved){if($('#mArea').checked)renderHomes();return}
+ if(d.moved){if(false)renderHomes();return}
  const el=document.elementFromPoint(e.clientX,e.clientY),pin=el?.closest('[data-pin]'),zone=el?.closest('[data-zone]');
  const fp=el?.closest('[data-fit]');if(fp)return fitPick(fp.dataset.fit);
  if(pin){sel=pin.dataset.pin;drawMap();const c=$(`.card[data-id="${CSS.escape(sel)}"]`);if(c&&mapMode==='split')c.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -1028,7 +1031,7 @@ svgM.addEventListener('pointerup',e=>{const d=drag;drag=null;svgM.classList.remo
 svgM.addEventListener('wheel',e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoom(e.deltaY>0?1.15:1/1.15,p.x,p.y)},{passive:false});
 svgM.addEventListener('keydown',e=>{const f=e.target.closest('[data-fit]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return fitPick(f.dataset.fit)}const g=e.target.closest('[data-pin]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=g.dataset.pin;drawMap()}});
 $('#zIn').onclick=()=>zoom(1/1.4);$('#zOut').onclick=()=>zoom(1.4);$('#zFit').onclick=()=>setVB(fitAll());
-$('#mArea').onchange=renderHomes;
+
 $('#list').addEventListener('pointerover',e=>{const c=e.target.closest('.card');const id=c?c.dataset.id:null;if(id!==hov){hov=id;drawMap()}});
 $('#list').addEventListener('pointerleave',()=>{hov=null;drawMap()});
 function setMode(m){mapMode=m;store('mapMode',m);$('#split').className='split '+m;$$('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===m));if(LM)setTimeout(()=>LM.invalidateSize(),50);drawMap()}
@@ -1080,7 +1083,7 @@ const rClose=()=>{const id=repId;closeOv();if(id)detail(id)};
 $('#rClose').onclick=rClose;$('#rCancel').onclick=rClose;
 
 /* ---------- history ---------- */
-let hHood='';
+let hHood='',hN=20;
 function renderHistory(){
  setPick($('#hChips'),'hh',hHood,'All neighborhoods');
  const userRented=S.listings.filter(l=>l.rentedAt).map(l=>({addr:l.addr,hood:l.hood,beds:l.beds,type:'Rented',price:l.rent,dom:Math.max(1,Math.round((l.rentedAt-l.at)/DAY)),at:l.rentedAt,onHearth:true}));
@@ -1091,7 +1094,7 @@ function renderHistory(){
  $('#hMed').innerHTML=meds.map((m,b)=>`<div class="row"><span>${bedL(b)}</span><div class="track"><div class="fill" style="width:${(m/mx*100).toFixed(1)}%"></div></div><b>${m?money(m):'–'}</b></div>`).join('');
  const sold=all.filter(r=>r.type==='Sold');
  $('#hFigs').innerHTML=`<div><span class="big">${rents.length}</span><span class="small muted">homes rented</span></div><div><span class="big">${sold.length}</span><span class="small muted">homes sold</span></div><div><span class="big">${Math.round(med(all.map(r=>r.dom)))}</span><span class="small muted">median days listed</span></div>${sold.length?`<div><span class="big">${money(med(sold.map(r=>r.price))/1000)}k</span><span class="small muted">median sale price</span></div>`:''}`;
- $('#hTable tbody').innerHTML=all.map(r=>`<tr><td>${esc(r.addr)}${r.onHearth?' <span class="tag">Rented on Hearth</span>':''}</td><td>${esc(H[r.hood]?.name)}</td><td>${bedL(r.beds)}</td><td>${r.type}</td><td class="n">${money(r.price)}${r.type==='Rented'?'/mo':''}</td><td class="n">${r.dom}</td><td>${fmtD(r.at)}</td></tr>`).join('')}
+ $('#hMore').hidden=all.length<=hN;$('#hTable tbody').innerHTML=all.slice(0,hN).map(r=>`<tr><td>${esc(r.addr)}${r.onHearth?' <span class="tag">Rented on Hearth</span>':''}</td><td>${esc(H[r.hood]?.name)}</td><td>${bedL(r.beds)}</td><td>${r.type}</td><td class="n">${money(r.price)}${r.type==='Rented'?'/mo':''}</td><td class="n">${r.dom}</td><td>${fmtD(r.at)}</td></tr>`).join('')}
 
 /* ---------- safety ---------- */
 let sHood=H[store('sHood')]?store('sHood'):'astoria';
@@ -1306,7 +1309,7 @@ function fitFocus(id){const h=H[id];if(!h)return;if(LM)LM.setView([h.lat,h.lng],
  $$('.mt.on').forEach(c=>c.classList.remove('on'));$('#fit-'+id)?.classList.add('on')}
 function fitPick(id){fitSel=id;drawMap();$$('.mt.on').forEach(c=>c.classList.remove('on'));const c=$('#fit-'+id);if(c){c.classList.add('on');c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function setHT(t){HT=t;$$('[data-ht]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ht===t));const fit=t==='fit';
- $('.toolbar').hidden=fit;$('#list').hidden=fit;$('#fitPane').hidden=!fit;$('#alertBox').hidden=fit;$('#hNote').hidden=fit;$('#mArea').parentElement.hidden=fit;
+ $('.toolbar').hidden=fit;$('#list').hidden=fit;$('#fitPane').hidden=!fit;$('#alertBox').hidden=fit;$('#hNote').hidden=fit;
  $('#split').classList.toggle('fitmode',fit);if(fit){fitKey='';renderMatch()}else{fitSel=null;drawMap()}}
 $('#hTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;const h=b.dataset.ht==='fit'?'#match':'#homes';if(location.hash!==h)location.hash=h;else setHT(b.dataset.ht)});
 $('#fitPane').addEventListener('click',e=>{const card=e.target.closest('[data-fitcard]');if(card&&!e.target.closest('a,button')){fitSel=card.dataset.fitcard;fitFocus(fitSel);return drawMap()}
@@ -1375,25 +1378,27 @@ async function uploadPhotos(lid,files,start,say){let done=0;
 function setPhotoMode(){const on=mode==='supa';$('#lPhotos').disabled=!on;if(!on)$('#lPhotoNote').textContent='Photo uploads work on the live site, once you are signed in.'}
 
 /* ---------- routing & events ---------- */
+const AREA=['history','safety','commute','nearby'];
 const VIEWS=['homes','history','safety','commute','nearby','neighbors','trust','list','inbox'];
 let HT='homes';
 function route(){const hs=location.hash.slice(1);const v=VIEWS.includes(hs)?hs:'homes';setHT(hs==='match'?'fit':'homes',true);
- VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav a').forEach(a=>a.getAttribute('href')==='#'+(hs==='match'?'match':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
+ VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('.gTabs').forEach(t=>t.innerHTML=[['history','Prices'],['safety','Safety'],['commute','Commute'],['nearby','Things to do']].map(([k,n])=>`<a role="tab" href="#${k}" aria-selected="${k===v}">${n}</a>`).join(''));$$('nav a').forEach(a=>a.getAttribute('href')==='#'+(AREA.includes(v)?'history':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
 function render(){renderHomes();renderMatch();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();renderAlerts();renderInbox();if(openId&&!$('#ov').hidden)detail(openId)}
 const opts=hoodOpts('');
 document.addEventListener('change',e=>{const k=e.target.dataset?.pick;if(!k)return;const v=e.target.value;
+ if(['hh','sh','nh'].includes(k)&&H[v]){hHood=v;if(k!=='sh'){sHood=v;store('sHood',v)}if(k!=='nh'){nHood=v;store('nHood',v)}}
  if(k==='hh'){hHood=v;renderHistory()}else if(k==='sh'){sHood=v;store('sHood',v);if(safState==='ok'&&(!SAF[v]||SAF[v].loading))hoodSaf(H[v]).then(r=>{SAF[v]=r;renderSafety()}).catch(()=>{});renderSafety()}else if(k==='nh'){nHood=v;store('nHood',v);renderNearby()}else if(k==='pf'){pF=v;pShow=30;if(v)$('#pHood').value=v;renderNeighbors()}});
 $('#fHood').insertAdjacentHTML('beforeend',BOROPTS+opts);$('#alHood').insertAdjacentHTML('beforeend',BOROPTS+opts);$('#lHood').innerHTML=opts;$('#pHood').innerHTML='<option value="">Pick a neighborhood…</option>'+opts;$$('select').forEach(combo);
 const readF=()=>{const was=F.hood;F.hood=$('#fHood').value;if(F.hood!==was){if(F.hood.startsWith('b:')){const [x0,y0,x1,y1]=ext(HOODS.filter(h=>inArea(h.id,F.hood)));vb=fitBox((x0-1.2)*K,(y0-1.2)*K,(x1+1.2)*K,(y1+1.2)*K)}else if(F.hood){const h=H[F.hood];vb=fitBox((h.x-1.6)*K,(h.y-1.6)*K,(h.x+1.6)*K,(h.y+1.6)*K)}else vb=fitAll();fitReal(F.hood)}F.beds=$('#fBeds').value;F.max=$('#fMax').value;F.ver=$('#fVer').checked;F.sort=$('#fSort').value;renderHomes()};
 ['#fHood','#fBeds','#fMax','#fVer','#fSort'].forEach(s=>$(s).addEventListener('input',readF));
 $('#fMax').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#goSearch').click()}});
-$('#goSearch').onclick=()=>{readF();$('#resTitle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('#goSearch').onclick=()=>{readF();$('#hTabs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
  if(d.id)return detail(d.id);
  if(d.mm)return setMode(d.mm);
  if(d.unsel!==undefined){sel=null;return drawMap()}
  if(d.onmap){closeOv();const l=LID(d.onmap),p=lpos(l);sel=l.id;if(mapMode==='list')setMode('split');if(location.hash!=='#homes')location.hash='homes';if(LM){const q=llOf(l);LM.setView([q.lat,q.lng],15)}else focusOn(p.x,p.y,260);$('#mapbox').scrollIntoView({block:'center'});return}
- if(d.close!==undefined){closeOv();if(d.hood){sHood=d.hood;store('sHood',sHood)}return}
+ if(d.close!==undefined){closeOv();if(d.hood){sHood=hHood=nHood=d.hood;store('sHood',sHood);store('nHood',nHood)}return}
  if(t.id==='dConf'){if(!openId||needAuth())return;try{await put('confirms',openId+'__'+me,{listingId:openId,uid:me,at:Date.now()});toast('Thanks for vouching. You earned 2 honor points.')}catch(err){toast('Could not save. Please try again.')}return}
  if(t.id==='dRep'){if(needAuth())return;return openReport(openId)}
  if(d.hh!==undefined){hHood=d.hh;return renderHistory()}
@@ -1407,7 +1412,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
  if(d.msg){if(needAuth())return;return startThread(d.msg,!!d.tour)}
  if(d.thread)return openThread(d.thread);
  if(d.tr){const r=await SB.rpc('respond_tour',{p_tour:d.tr,p_action:d.act});if(r.error)return toast(r.error.message);toast(d.act==='confirmed'?'Tour confirmed.':d.act==='declined'?'Tour declined.':'Tour cancelled.');return refreshThread()}
- if(d.alshow){const a=AL.find(x=>x.id===d.alshow);if(!a)return;$('#fHood').value=a.hood||'';$('#fMax').value=a.max_rent||'';$('#fBeds').value=a.min_beds==null?'':String(Math.min(3,a.min_beds));readF();SB.from('alerts').update({seen_at:new Date().toISOString()}).eq('id',a.id).then(loadAlerts);$('#resTitle').scrollIntoView({behavior:'smooth'});return}
+ if(d.alshow){const a=AL.find(x=>x.id===d.alshow);if(!a)return;$('#fHood').value=a.hood||'';$('#fMax').value=a.max_rent||'';$('#fBeds').value=a.min_beds==null?'':String(Math.min(3,a.min_beds));readF();SB.from('alerts').update({seen_at:new Date().toISOString()}).eq('id',a.id).then(loadAlerts);$('#hTabs').scrollIntoView({behavior:'smooth'});return}
  if(d.aldel){const r=await SB.from('alerts').delete().eq('id',d.aldel);if(r.error)return toast('Could not remove that search.');toast('Search removed.');return loadAlerts()}
  if(d.mod)return moderate(d.mod,d.lid);
  if(d.rmph!==undefined){const x=PH.splice(+d.rmph,1)[0];if(x)URL.revokeObjectURL(x.url);return renderThumbs()}
@@ -1514,7 +1519,7 @@ function renderAlerts(){const box=$('#alertBox');if(!box)return;
   return `<div class="place"><span><b>${esc(lbl)}</b><br><span class="small ${nw?'':'muted'}">${nw?`<span class="badge">${nw} new</span> `:''}${all.length} home${all.length===1?'':'s'} match now</span></span><span class="btns" style="margin:0"><button type="button" class="ghost" data-alshow="${esc(a.id)}">Show</button><button type="button" class="ghost" data-aldel="${esc(a.id)}" aria-label="Remove this search">Remove</button></span></div>`}).join(''):'';
  const rows=Object.entries(WL).filter(([h])=>H[h]).sort((a,b)=>b[1]-a[1]);
  $('#wlOwners').innerHTML=tot?`<div class="panel" style="margin:16px 0"><b>${tot} renter${tot===1?' is':'s are'} waiting for homes on Hearth.</b>${rows.length?`<div class="tags" style="margin-top:10px">${rows.map(([h,n])=>`<span class="tag">${esc(areaIn(h))}: ${n}</span>`).join('')}${WL.any?`<span class="tag n">Anywhere: ${WL.any}</span>`:''}</div>`:''}<p class="small muted" style="margin:10px 0 0">They saved a search and see new matching homes the moment they're posted.</p></div>`:''}
-$('#alSave').onclick=async()=>{if(needAuth())return;const mx=$('#alMax').value?Math.round(+$('#alMax').value):null;
+$('#alSave').onclick=async()=>{if(needAuth())return;$('#alHood').value=$('#fHood').value;$('#alMax').value=$('#fMax').value;$('#alBeds').value=$('#fBeds').value;const mx=$('#alMax').value?Math.round(+$('#alMax').value):null;
  if(mx!=null&&(mx<300||mx>50000)){$('#alMsg').textContent='Enter a max rent between $300 and $50,000.';return}
  const r=await SB.from('alerts').insert({hood:$('#alHood').value||null,max_rent:mx,min_beds:$('#alBeds').value===''?null:+$('#alBeds').value});
  if(r.error){$('#alMsg').textContent=/row-level/.test(r.error.message)?'You can save up to 10 searches.':'Could not save: '+r.error.message;return}
