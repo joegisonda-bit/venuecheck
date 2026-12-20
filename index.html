@@ -379,6 +379,14 @@ footer a{color:var(--sun)}
  <div class="btns"><button type="submit">Email me a link</button></div>
  <p class="small" id="aMsg" role="status"></p>
 </form></div></div>
+<div class="ov" id="mov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" style="max-width:460px"><button class="x" type="button" id="mClose" aria-label="Close">×</button><form class="pad" id="mForm">
+ <h3 id="mTitle">Your account</h3>
+ <p class="small muted" id="mEmail"></p>
+ <label>Display name<input id="mName" required minlength="1" maxlength="60" autocomplete="nickname"></label>
+ <p class="small muted">This is the name neighbors see on your posts.</p>
+ <div class="btns"><button type="submit">Save name</button><button type="button" class="ghost" id="mOut">Sign out</button></div>
+ <p class="small" id="mMsg" role="status"></p>
+</form></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="config.js"></script>
@@ -816,7 +824,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 $('#rov').addEventListener('click',e=>{if(e.target.id==='rov')rClose()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('#ov').hidden||!$('#rov').hidden))closeOv()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#mov').hidden=true;$('#aov').hidden=true;if(!$('#ov').hidden||!$('#rov').hidden)closeOv()}});
 addEventListener('hashchange',()=>{closeOv();route();scrollTo(0,0)});
 addEventListener('claude:export',e=>e.detail.setRows('#list',visible().map(({l,t})=>({Listing:l.title,Building:l.complex,Neighborhood:H[l.hood]?.name,Size:bedL(l.beds),Rent:money(l.rent),'Broker fee':'$0',Verified:t.verified?'Yes':'Pending','Price check':t.f.flag,Reports:t.reports,'Confirmed real':t.conf,Phone:l.phone||'',Email:l.email||''}))));
 heroArt();setMode(mapMode);route();loadSafety();
@@ -830,7 +838,14 @@ $('#aov').addEventListener('click',e=>{if(e.target.id==='aov')$('#aov').hidden=t
 $('#aForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim();
  const r=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
  $('#aMsg').textContent=r.error?('Could not send the link: '+r.error.message):'Check your email for a sign-in link.'});
-$('#authBtn').onclick=async()=>{if(session){await SB.auth.signOut();toast('Signed out.')}else openAuth()};
+$('#authBtn').onclick=()=>{if(!session)return openAuth();$('#mEmail').textContent='Signed in as '+(session.user.email||'');$('#mName').value=myProf?.display_name||'';$('#mMsg').textContent='';$('#mov').hidden=false;$('#mName').focus()};
+$('#mClose').onclick=()=>$('#mov').hidden=true;
+$('#mov').addEventListener('click',e=>{if(e.target.id==='mov')$('#mov').hidden=true});
+$('#mOut').onclick=async()=>{$('#mov').hidden=true;await SB.auth.signOut();toast('Signed out.')};
+$('#mForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#mName').value.trim().slice(0,60);if(!n)return;
+ const r=await SB.from('profiles').update({display_name:n}).eq('id',session.user.id).select('display_name').maybeSingle();
+ if(r.error||!r.data){$('#mMsg').textContent='Could not save your name. Please try again.';return}
+ $('#mov').hidden=true;toast('Saved. Neighbors now see you as '+n+'.');await loadSB()});
 const mapL=r=>({id:r.id,title:r.title,complex:r.building,role:r.poster_role,hood:r.hood,addr:r.address,beds:r.beds,baths:+r.baths,sqft:r.sqft||0,rent:r.rent,dep:r.deposit,
  availAt:r.available_on?Date.parse(r.available_on+'T12:00'):Date.parse(r.created_at),desc:r.description||'',phone:r.phone||'',email:r.email||'',uid:r.owner_id,at:Date.parse(r.created_at),
  status:r.status,rc:r.report_count,cc:r.confirm_count,rentedAt:r.rented_at?Date.parse(r.rented_at):null,ver:r.status==='verified'?'Ownership record checked':'',feat:[],c:COLS[hsh(r.id)%6],fl:3+hsh(r.id)%5});
@@ -853,7 +868,7 @@ async function loadSB(){
  S.ledger=(lg.data||[]).map(r=>({listingId:r.listing_id,title:r.title,action:r.action,why:r.why,at:Date.parse(r.created_at)}));
  S.posts=(ps.data||[]).map(r=>({id:r.id,hood:r.hood,kind:r.kind,text:r.body,uid:r.user_id,name:r.profiles?.display_name||'',at:Date.parse(r.created_at)}));
  S.bans=[];
- $('#authBtn').textContent=session?'Sign out':'Sign in';render()}
+ $('#authBtn').textContent=session?(myProf?.display_name||'Account'):'Sign in';render()}
 async function sbPut(coll,doc){let r;
  if(coll==='reports')r=await SB.from('reports').insert({listing_id:doc.listingId,reporter_id:me,reason:doc.reason,note:doc.note||null});
  else if(coll==='confirms')r=await SB.from('confirmations').insert({listing_id:doc.listingId,user_id:me});
