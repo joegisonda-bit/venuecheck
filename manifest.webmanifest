@@ -1,0 +1,19 @@
+{
+  "name": "Hearth: NYC apartments, no broker fees",
+  "short_name": "Hearth",
+  "description": "New York City apartments posted by the buildings themselves. No brokers, no broker fees, fake listings removed in public.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7f0",
+  "theme_color": "#f2694b",
+  "categories": ["lifestyle", "shopping"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
