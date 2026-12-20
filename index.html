@@ -263,6 +263,15 @@ footer a{color:var(--sun)}
 .fitLink:hover{background:#fff}
 .mtGrid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
 @media(max-width:900px){.mtGrid{grid-template-columns:1fr}}
+.hTabs{margin:0 0 18px;scroll-margin-top:90px}@media(max-width:760px){.hTabs{scroll-margin-top:130px}}.hTabs button{flex:0 1 auto;padding:0 18px;font-size:17px}
+#fitPane{display:grid;gap:14px;align-content:start}
+.mtForm summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}.mtForm summary::-webkit-details-marker{display:none}
+.mtForm summary:after{content:"Edit";margin-left:auto;font-size:14px;font-weight:700;color:var(--deep)}.mtForm[open] summary:after{content:"Hide"}
+.mtForm[open] summary .small{display:none}
+.mt{cursor:pointer}.mt.on{outline:3px solid var(--teal);outline-offset:-1px}
+.fpin{display:inline-flex;align-items:center;gap:6px;transform:translate(-14px,-50%);white-space:nowrap;background:#fff;color:#2b1a17;border-radius:999px;padding:3px 10px 3px 3px;font:700 13px "Nunito Sans",sans-serif;box-shadow:0 2px 8px rgb(0 0 0/.25);cursor:pointer}
+.fpin b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-size:13px}
+.fpin.sm{padding:3px;transform:translate(-50%,-50%)}.fpin.on{background:#2b1a17;color:#fff}.fpin.on b{background:#fff;color:#2b1a17}
 .mtGo{display:none}@media(max-width:900px){.mtGo{display:flex;width:100%;justify-content:center;margin-top:12px;min-height:50px}}
 .mtForm h3{font-size:17px;margin:18px 0 10px}.mtForm h3:first-child{margin-top:0}
 .pri{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.pri>span{font-weight:600;font-size:14px}
@@ -327,7 +336,8 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
    <a class="fitLink" href="#match">Not sure where to look? <b>Find the neighborhoods that fit you →</b></a>
   </div>
  </section>
- <section class="band"><div class="wrap">
+ <section class="band" id="hBand"><div class="wrap">
+  <div class="tabs hTabs" id="hTabs" role="tablist" aria-label="What to browse"><button type="button" role="tab" data-ht="homes" aria-selected="true">Homes for rent</button><button type="button" role="tab" data-ht="fit" aria-selected="false">Neighborhoods that fit me</button></div>
   <div class="toolbar">
    <div><h2 id="resTitle" style="margin:0">Homes for rent</h2><span class="small muted" id="resSub"></span></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -348,6 +358,27 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
     <div class="legend" id="mLegend" hidden></div>
    </div>
    <div class="grid" id="list"></div>
+   <div id="fitPane" hidden>
+    <details class="panel mtForm" id="mtBox" open><summary><b>Your preferences</b><span class="small muted" id="mtBrief"></span></summary><form onsubmit="return false" style="margin-top:10px">
+   <h3>Your budget</h3>
+   <div class="fg"><label>Max monthly rent<input id="mtMax" type="number" inputmode="numeric" min="0" step="100" placeholder="No limit"></label><label>Bedrooms<select id="mtBeds"><option value="0">Studio</option><option value="1">1 bedroom</option><option value="2">2 bedrooms</option><option value="3">3+ bedrooms</option></select></label></div>
+   <h3>Your commute</h3>
+   <label>I commute to<select id="mtPlace"></select></label>
+   <label style="margin-top:10px">Longest trip I'll take<select id="mtMins"><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="75">1 hour 15 minutes</option></select></label>
+   <h3>What matters to you</h3>
+   <div id="mtPri"></div>
+   <h3>Boroughs</h3>
+   <p class="small muted" style="margin:-4px 0 8px">Leave all off to search the whole city.</p>
+   <div class="chips" id="mtBoros"></div>
+   <button type="button" class="ghost" id="mtReset" style="margin-top:4px">Start over</button>
+   <button type="button" class="mtGo" id="mtGo">Show my matches</button>
+  </form></details>
+    <div id="mtRes"><p id="mtSum" class="mtSum" aria-live="polite"></p>
+   <div id="mtList"></div>
+   <div class="btns" style="justify-content:center"><button type="button" class="ghost" id="mtMore" hidden>Show more neighborhoods</button></div>
+   </div>
+    <p class="note small">Rents are typical asking rents for the neighborhood, not a specific apartment. Commute times are rush-hour estimates by transit. Food, nightlife, parks and quiet are Hearth's own guide ratings. Safety compares NYPD complaints near each neighborhood's center this year.</p>
+   </div>
   </div>
   <div class="panel" id="alertBox" style="margin-top:22px">
    <h3 style="margin-top:0">Get first dibs on new homes</h3>
@@ -370,33 +401,6 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
 </div></div>
 
 <!-- HISTORY -->
-<div class="view band" id="v-match" hidden><div class="wrap">
- <h2>Find the neighborhood that fits you</h2>
- <p class="muted" style="max-width:66ch">Tell us your budget, your commute and what matters to you. We rank every New York neighborhood by how well they fit, using typical rents, real transit times and live NYPD data.</p>
- <div class="mtGrid">
-  <form class="panel mtForm" onsubmit="return false">
-   <h3>Your budget</h3>
-   <div class="fg"><label>Max monthly rent<input id="mtMax" type="number" inputmode="numeric" min="0" step="100" placeholder="No limit"></label><label>Bedrooms<select id="mtBeds"><option value="0">Studio</option><option value="1">1 bedroom</option><option value="2">2 bedrooms</option><option value="3">3+ bedrooms</option></select></label></div>
-   <h3>Your commute</h3>
-   <label>I commute to<select id="mtPlace"></select></label>
-   <label style="margin-top:10px">Longest trip I'll take<select id="mtMins"><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="75">1 hour 15 minutes</option></select></label>
-   <h3>What matters to you</h3>
-   <div id="mtPri"></div>
-   <h3>Boroughs</h3>
-   <p class="small muted" style="margin:-4px 0 8px">Leave all off to search the whole city.</p>
-   <div class="chips" id="mtBoros"></div>
-   <button type="button" class="ghost" id="mtReset" style="margin-top:4px">Start over</button>
-   <button type="button" class="mtGo" id="mtGo">Show my matches</button>
-  </form>
-  <div>
-   <p id="mtSum" class="mtSum" aria-live="polite"></p>
-   <div id="mtList"></div>
-   <div class="btns" style="justify-content:center"><button type="button" class="ghost" id="mtMore" hidden>Show more neighborhoods</button></div>
-   <p class="note">Rents are typical asking rents for the neighborhood, not a specific apartment. Commute times are rush-hour estimates by transit. Food, nightlife, parks and quiet are Hearth's own guide ratings. Safety compares NYPD complaints near each neighborhood's center this year.</p>
-  </div>
- </div>
-</div></div>
-
 <div class="view band" id="v-history" hidden><div class="wrap">
  <h2>What people actually paid nearby</h2>
  <p class="muted" style="max-width:62ch">Recently rented and sold homes, so you know a fair price before you tour. A listing far below these numbers is the most common sign of a bait listing.</p>
@@ -979,8 +983,10 @@ function drawMap(){if($('#v-homes').hidden||mapMode==='list')return;
  svgM.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
  let o=`<rect x="-4000" y="-4000" width="8000" height="8000" style="fill:light-dark(#f7ebe2,#221815)"/>`;
  HOODS.forEach((h,i)=>{const c=sh.col[i];if(!c)return;o+=`<g data-zone="${h.id}" style="cursor:pointer"><circle cx="${h.x*K}" cy="${h.y*K}" r="${.45*K}" style="fill:${c};fill-opacity:.4;stroke:none"/></g>`});
- PLACES.forEach(p=>{const z=5*s;o+=`<rect x="${p.x*K-z}" y="${p.y*K-z}" width="${2*z}" height="${2*z}" rx="${1.5*s}" style="fill:var(--ink)" opacity=".7"/><text x="${p.x*K}" y="${p.y*K+z+12*s}" text-anchor="middle" font-size="${11*s}" style="fill:var(--muted)" font-weight="600">${esc(p.name)}</text>`});
- const zin=vb.w/K<14,withL=new Set(HA.map(a=>a.l.hood));HOODS.filter(h=>zin||withL.has(h.id)||F.hood===h.id).forEach(h=>o+=`<text data-zone="${h.id}" x="${h.x*K}" y="${h.y*K+22*s}" text-anchor="middle" font-size="${12.5*s}" font-weight="700" style="cursor:pointer;fill:var(--ink);stroke:light-dark(#f7ebe2,#221815)" paint-order="stroke" stroke-width="${4*s}">${esc(h.name)}</text>`);
+ PLACES.filter(p=>HT!=='fit'||p.id===MQ.place).forEach(p=>{const z=5*s;o+=`<rect x="${p.x*K-z}" y="${p.y*K-z}" width="${2*z}" height="${2*z}" rx="${1.5*s}" style="fill:var(--ink)" opacity=".7"/><text x="${p.x*K}" y="${p.y*K+z+12*s}" text-anchor="middle" font-size="${11*s}" style="fill:var(--muted)" font-weight="600">${esc(p.name)}</text>`});
+ const zin=vb.w/K<14,withL=new Set(HA.map(a=>a.l.hood));HOODS.filter(h=>HT!=='fit'&&(zin||withL.has(h.id)||F.hood===h.id)).forEach(h=>o+=`<text data-zone="${h.id}" x="${h.x*K}" y="${h.y*K+22*s}" text-anchor="middle" font-size="${12.5*s}" font-weight="700" style="cursor:pointer;fill:var(--ink);stroke:light-dark(#f7ebe2,#221815)" paint-order="stroke" stroke-width="${4*s}">${esc(h.name)}</text>`);
+if(HT==='fit'){[...FITS].reverse().forEach((x,j)=>{const i=FITS.length-1-j,h=x.h,on=fitSel===h.id,r=(on?17:13)*s;
+  o+=`<g class="pin" data-fit="${h.id}" role="button" tabindex="0" aria-label="${i+1}. ${esc(h.name)}, ${x.pct}% match"><circle cx="${h.x*K}" cy="${h.y*K}" r="${r}" style="fill:${on?'var(--ink)':fitCol(x.pct)}" stroke="#fff" stroke-width="${2.5*s}"/><text x="${h.x*K}" y="${h.y*K+4.5*s}" text-anchor="middle" font-size="${13*s}" font-weight="800" fill="#fff">${i+1}</text><text x="${h.x*K}" y="${h.y*K+r+14*s}" text-anchor="middle" font-size="${12*s}" font-weight="700" style="fill:var(--ink);stroke:light-dark(#f7ebe2,#221815)" paint-order="stroke" stroke-width="${4*s}">${i<3||on?esc(h.name)+' · '+x.pct+'%':''}</text><title>${esc(h.name)} · ${x.pct}% match</title></g>`});svgM.innerHTML=o;return}
  const pins=[...HA].sort((a,b)=>(a.l.id===sel||a.l.id===hov)-(b.l.id===sel||b.l.id===hov));
  pins.forEach(({l,t})=>{const p=lpos(l),on=l.id===sel||l.id===hov,lab=pinLab(l,t);
   const f=on?1.15:1,w=(lab.length*8+16)*s*f,hh=26*s*f,col=on?'var(--teal)':t.f.flag==='low'?'var(--warn)':'var(--coral)';
@@ -988,7 +994,8 @@ function drawMap(){if($('#v-homes').hidden||mapMode==='list')return;
  svgM.innerHTML=o}
 function drawReal(sh){LG.clearLayers();
  HOODS.forEach((h,i)=>{const c=sh.col[i];if(!c)return;L.circle([h.lat,h.lng],{radius:450,stroke:false,fillColor:c,fillOpacity:.38}).bindTooltip(h.name).on('click',e=>{L.DomEvent.stop(e);$('#fHood').value=h.id;readF()}).addTo(LG)});
- PLACES.forEach(p=>L.circleMarker([p.lat,p.lng],{radius:5,color:'#2b1a17',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(p.name).addTo(LG));
+ PLACES.filter(p=>HT!=='fit'||p.id===MQ.place).forEach(p=>L.circleMarker([p.lat,p.lng],{radius:5,color:'#2b1a17',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(p.name).addTo(LG));
+ if(HT==='fit'){FITS.forEach((x,i)=>{const h=x.h,on=fitSel===h.id;L.marker([h.lat,h.lng],{zIndexOffset:on?2000:1000-i,keyboard:true,title:`${i+1}. ${h.name}, ${x.pct}% match`,icon:L.divIcon({className:'pw',iconSize:[0,0],html:`<span class="fpin${on?' on':''}${i<3||on?'':' sm'}" style="--c:${fitCol(x.pct)}"><b>${i+1}</b>${i<3||on?esc(h.name)+' · '+x.pct+'%':''}</span>`})}).bindTooltip(`${h.name} · ${x.pct}% match`,{direction:'top',offset:[0,-14]}).on('click',e=>{L.DomEvent.stop(e);fitPick(h.id)}).addTo(LG)});return}
  HA.forEach(({l,t})=>{const q=llOf(l),on=l.id===sel||l.id===hov;
   L.marker([q.lat,q.lng],{zIndexOffset:on?1000:0,keyboard:true,title:l.title+', '+money(l.rent)+' a month',icon:L.divIcon({className:'pw',iconSize:[0,0],html:`<span class="ppin${on?' on':t.f.flag==='low'?' bad':''}">${pinLab(l,t)}</span>`})}).on('click',e=>{L.DomEvent.stop(e);sel=l.id;drawMap()}).addTo(LG)});
  const x=sel&&HA.find(a=>a.l.id===sel);
@@ -1013,17 +1020,18 @@ svgM.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.
 svgM.addEventListener('pointerup',e=>{const d=drag;drag=null;svgM.classList.remove('drag');if(!d)return;
  if(d.moved){if($('#mArea').checked)renderHomes();return}
  const el=document.elementFromPoint(e.clientX,e.clientY),pin=el?.closest('[data-pin]'),zone=el?.closest('[data-zone]');
+ const fp=el?.closest('[data-fit]');if(fp)return fitPick(fp.dataset.fit);
  if(pin){sel=pin.dataset.pin;drawMap();const c=$(`.card[data-id="${CSS.escape(sel)}"]`);if(c&&mapMode==='split')c.scrollIntoView({block:'nearest',behavior:'smooth'})}
  else if(zone){$('#fHood').value=zone.dataset.zone;readF()}
  else{sel=null;drawMap()}});
 svgM.addEventListener('wheel',e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoom(e.deltaY>0?1.15:1/1.15,p.x,p.y)},{passive:false});
-svgM.addEventListener('keydown',e=>{const g=e.target.closest('[data-pin]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=g.dataset.pin;drawMap()}});
+svgM.addEventListener('keydown',e=>{const f=e.target.closest('[data-fit]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return fitPick(f.dataset.fit)}const g=e.target.closest('[data-pin]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=g.dataset.pin;drawMap()}});
 $('#zIn').onclick=()=>zoom(1/1.4);$('#zOut').onclick=()=>zoom(1.4);$('#zFit').onclick=()=>setVB(fitAll());
 $('#mLayer').onchange=drawMap;$('#mArea').onchange=renderHomes;
 $('#list').addEventListener('pointerover',e=>{const c=e.target.closest('.card');const id=c?c.dataset.id:null;if(id!==hov){hov=id;drawMap()}});
 $('#list').addEventListener('pointerleave',()=>{hov=null;drawMap()});
 function setMode(m){mapMode=m;store('mapMode',m);$('#split').className='split '+m;$$('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===m));if(LM)setTimeout(()=>LM.invalidateSize(),50);drawMap()}
-let fitted=false;const mapRO=new ResizeObserver(()=>{if(LM){LM.invalidateSize();return}if(!fitted&&svgM.getBoundingClientRect().width){vb=fitAll();fitted=true}else{const c={x:vb.x+vb.w/2,y:vb.y+vb.h/2};vb.h=vb.w*ar();vb.y=c.y-vb.h/2}drawMap()});mapRO.observe($('#mapbox'));
+let fitted=false;const mapRO=new ResizeObserver(()=>{if(LM){LM.invalidateSize();return}if(!fitted&&svgM.getBoundingClientRect().width){vb=fitAll();fitted=true;if(HT==='fit')fitBounds()}else{const c={x:vb.x+vb.w/2,y:vb.y+vb.h/2};vb.h=vb.w*ar();vb.y=c.y-vb.h/2}drawMap()});mapRO.observe($('#mapbox'));
 
 /* ---------- detail ---------- */
 let openId=null;
@@ -1099,7 +1107,7 @@ async function loadSafety(){if(safState!=='idle')return;safState='loading';
 let safBusy=0,safT=null;
 function safQueue(){if(safState!=='ok')return;const sb=H[sHood]?.boro;
  const want=[...new Set([sHood,...allListings().map(l=>l.hood),...HOODS.filter(h=>h.boro===sb).map(h=>h.id),...HOODS.map(h=>h.id)])].filter(id=>H[id]&&!SAF[id]);
- const redraw=()=>{clearTimeout(safT);safT=setTimeout(()=>{if(!$('#v-safety').hidden)renderSafety();if(openId&&!$('#ov').hidden)detail(openId);if($('#mLayer').value==='safety')drawMap();if(!$('#v-match').hidden&&MQ.pri.safety)renderMatch()},500)};
+ const redraw=()=>{clearTimeout(safT);safT=setTimeout(()=>{if(!$('#v-safety').hidden)renderSafety();if(openId&&!$('#ov').hidden)detail(openId);if($('#mLayer').value==='safety')drawMap();if(HT==='fit'&&MQ.pri.safety)renderMatch()},500)};
  const work=async()=>{safBusy++;while(want.length){const id=want.shift();if(SAF[id])continue;SAF[id]={t:0,F:0,M:0,V:0,loading:1};try{SAF[id]=await hoodSaf(H[id])}catch(e){delete SAF[id]}redraw()}safBusy--};
  for(let k=safBusy;k<5;k++)work()}
 async function loadDet(h){if(DET[h.id]||safState!=='ok')return;DET[h.id]='loading';
@@ -1278,16 +1286,30 @@ function renderMatch(){const box=$('#mtList');if(!box)return;
  const sp=safPct(),loading=HOODS.some(h=>!SAF[h.id]||SAF[h.id].loading)&&safState!=='fail';
  let r=HOODS.filter(h=>!MQ.boros.length||MQ.boros.includes(h.boro)).map(h=>scoreHood(h,sp));
  const fit=r.filter(x=>!x.out).sort((a,b)=>b.sc-a.sc),near=r.filter(x=>x.out).sort((a,b)=>b.sc-a.sc);
- const list=(fit.length?fit:near).slice(0,MQ.show||12);
+ const list=(fit.length?fit:near).slice(0,MQ.show||12);FITS=list;
  $('#mtSum').innerHTML=fit.length?`<b>${fit.length}</b> neighborhood${fit.length>1?'s':''} fit what you're looking for.${loading&&MQ.pri.safety?' <span class="muted">Safety data is still loading, so rankings may shift a little.</span>':''}`:`<b>Nothing fits everything.</b> These come closest. Try a higher budget, a longer commute or fewer “Must” priorities.`;
- box.innerHTML=list.map((x,i)=>{const h=x.h;return `<article class="mt">
+ box.innerHTML=list.map((x,i)=>{const h=x.h;return `<article class="mt${fitSel===h.id?' on':''}" id="fit-${h.id}" data-fitcard="${h.id}">
   <div class="mtTop"><span class="mtN">${i+1}</span><div style="flex:1;min-width:0"><h3>${esc(h.name)}</h3><span class="small muted">${esc(h.boro)}</span></div><div class="mtP"><b>${x.pct}%</b><span class="small muted">match</span></div></div>
   <div class="track" style="height:8px;margin:10px 0 12px"><div class="fill t" style="width:${x.pct}%"></div></div>
   <p class="small" style="margin:0 0 8px">${esc(h.blurb||'')}</p>
   <ul class="why">${x.why.slice(0,4).map(w=>`<li>${esc(w)}</li>`).join('')}${x.warn.slice(0,2).map(w=>`<li class="wn">${esc(w)}</li>`).join('')}</ul>
   <div class="mtB"><a class="btn" href="#homes" data-gohood="${h.id}">See homes</a><a class="btn ghost" href="#safety" data-sh="${h.id}">Safety</a><a class="btn ghost" href="#nearby" data-nh="${h.id}">Things to do</a><a class="btn ghost" href="#neighbors" data-ph="${h.id}">Ask locals</a></div></article>`}).join('');
- const total=fit.length||near.length;$('#mtMore').hidden=total<=list.length}
-$('#v-match').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ const total=fit.length||near.length;$('#mtMore').hidden=total<=list.length;
+ $('#mtBrief').textContent=' · '+[MQ.max?'up to '+money(MQ.max):'any rent',bedL(+MQ.beds),MQ.place&&P[MQ.place]?'≤'+MQ.mins+' min to '+P[MQ.place].name.replace(/ \(.*\)/,''):'',MQ.boros.length?MQ.boros.join(', '):''].filter(Boolean).join(' · ');
+ if(HT==='fit'){const key=list.map(x=>x.h.id).join();if(key!==fitKey){fitKey=key;fitBounds()}drawMap()}}
+let FITS=[],fitSel=null,fitKey='';
+const fitCol=p=>p>=85?'#0d6b68':p>=70?'#3f8f88':p>=55?'#c98a2b':'#b85c4a';
+function fitBounds(){if(!FITS.length)return;if(LM){LM.fitBounds(FITS.map(x=>[x.h.lat,x.h.lng]),{padding:[50,50],maxZoom:13});return}
+ const [x0,y0,x1,y1]=ext(FITS.map(x=>x.h));vb=fitBox((x0-1.2)*K,(y0-1.2)*K,(x1+1.2)*K,(y1+1.2)*K)}
+function fitFocus(id){const h=H[id];if(!h)return;if(LM)LM.setView([h.lat,h.lng],Math.max(LM.getZoom(),13));else focusOn(h.x*K,h.y*K,Math.min(vb.w,8*K));
+ $$('.mt.on').forEach(c=>c.classList.remove('on'));$('#fit-'+id)?.classList.add('on')}
+function fitPick(id){fitSel=id;drawMap();$$('.mt.on').forEach(c=>c.classList.remove('on'));const c=$('#fit-'+id);if(c){c.classList.add('on');c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function setHT(t){HT=t;$$('[data-ht]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ht===t));const fit=t==='fit';
+ $('.toolbar').hidden=fit;$('#list').hidden=fit;$('#fitPane').hidden=!fit;$('#alertBox').hidden=fit;$('#hNote').hidden=fit;$('#mArea').parentElement.hidden=fit;
+ $('#split').classList.toggle('fitmode',fit);if(fit){fitKey='';renderMatch()}else{fitSel=null;drawMap()}}
+$('#hTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;const h=b.dataset.ht==='fit'?'#match':'#homes';if(location.hash!==h)location.hash=h;else setHT(b.dataset.ht)});
+$('#fitPane').addEventListener('click',e=>{const card=e.target.closest('[data-fitcard]');if(card&&!e.target.closest('a,button')){fitSel=card.dataset.fitcard;fitFocus(fitSel);return drawMap()}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.pri){MQ.pri[d.pri]=+d.lv;MQ.show=12;saveMQ();return renderMatch()}
  if(d.mb){MQ.boros=MQ.boros.includes(d.mb)?MQ.boros.filter(b=>b!==d.mb):[...MQ.boros,d.mb];MQ.show=12;saveMQ();return renderMatch()}
  if(t.id==='mtGo'){$('#mtSum').scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -1352,9 +1374,10 @@ async function uploadPhotos(lid,files,start,say){let done=0;
 function setPhotoMode(){const on=mode==='supa';$('#lPhotos').disabled=!on;if(!on)$('#lPhotoNote').textContent='Photo uploads work on the live site, once you are signed in.'}
 
 /* ---------- routing & events ---------- */
-const VIEWS=['homes','match','history','safety','commute','nearby','neighbors','trust','list','inbox'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'homes';
- VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
+const VIEWS=['homes','history','safety','commute','nearby','neighbors','trust','list','inbox'];
+let HT='homes';
+function route(){const hs=location.hash.slice(1);const v=VIEWS.includes(hs)?hs:'homes';setHT(hs==='match'?'fit':'homes',true);
+ VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav a').forEach(a=>a.getAttribute('href')==='#'+(hs==='match'?'match':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
 function render(){renderHomes();renderMatch();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();renderAlerts();renderInbox();if(openId&&!$('#ov').hidden)detail(openId)}
 const opts=hoodOpts('');
 document.addEventListener('change',e=>{const k=e.target.dataset?.pick;if(!k)return;const v=e.target.value;
@@ -1398,9 +1421,9 @@ $('#lMine').addEventListener('change',async e=>{const lid=e.target.dataset?.addp
  const n=await uploadPhotos(lid,fs,have,m=>{if(m)toast(m)});await loadSB();toast(n===fs.length?`Added ${n} photo${n>1?'s':''}.`:`${n} of ${fs.length} photos added. Please try the rest again.`)});
 $('#rov').addEventListener('click',e=>{if(e.target.id==='rov')rClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#mov').hidden=true;$('#aov').hidden=true;if(!$('#ov').hidden||!$('#rov').hidden)closeOv()}});
-addEventListener('hashchange',()=>{closeOv();route();scrollTo(0,0)});
+let lastHash=location.hash;addEventListener('hashchange',()=>{const was=lastHash;lastHash=location.hash;closeOv();route();const tabSwap=/^#(homes|match)?$/.test(was)&&/^#(homes|match)$/.test(location.hash)&&scrollY>200;if(location.hash==='#match'&&!tabSwap)$('#hTabs').scrollIntoView({block:'start'});else if(!tabSwap)scrollTo(0,0)});
 addEventListener('claude:export',e=>e.detail.setRows('#list',visible().map(({l,t})=>({Listing:l.title,Building:l.complex,Neighborhood:H[l.hood]?.name,Size:bedL(l.beds),Rent:money(l.rent),'Broker fee':'$0',Verified:t.verified?'Yes':'Pending','Price check':t.f.flag,Reports:t.reports,'Confirmed real':t.conf,Phone:l.phone||'',Email:l.email||''}))));
-heroArt();setMode(mapMode);route();loadSafety();setPhotoMode();
+heroArt();setMode(mapMode);route();if(location.hash==='#match')requestAnimationFrame(()=>$('#hTabs').scrollIntoView({block:'start'}));loadSafety();setPhotoMode();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- backend: Supabase when configured, else this page's db, else this device ---------- */
