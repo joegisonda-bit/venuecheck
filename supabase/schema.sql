@@ -266,3 +266,143 @@ begin
 end $$;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- ===== Renter alerts (waitlist), private messages and tour requests =====
+-- ---------- renter waitlist: saved searches ----------
+create table public.alerts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  hood text check (hood is null or char_length(hood) <= 20),
+  max_rent integer check (max_rent is null or max_rent between 300 and 50000),
+  min_beds smallint check (min_beds is null or min_beds between 0 and 3),
+  seen_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+create index on public.alerts(user_id);
+alter table public.alerts enable row level security;
+create function public.my_alert_count() returns integer language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.alerts where user_id = auth.uid() $$;
+create policy "see own alerts" on public.alerts for select to authenticated using (user_id = auth.uid());
+create policy "add own alerts" on public.alerts for insert to authenticated
+  with check (user_id = auth.uid() and public.my_alert_count() < 10);
+create policy "update own alerts" on public.alerts for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "delete own alerts" on public.alerts for delete to authenticated using (user_id = auth.uid());
+
+-- Public, anonymous totals: how many renters are waiting in each neighborhood ('any' = anywhere).
+create function public.waitlist_counts() returns table(hood text, renters bigint)
+language sql stable security definer set search_path = public as $$
+  select coalesce(hood, 'any'), count(distinct user_id) from public.alerts group by 1 $$;
+grant execute on function public.waitlist_counts() to anon, authenticated;
+
+-- ---------- private conversations between a renter and a listing's poster ----------
+create table public.threads (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.listings(id) on delete cascade,
+  renter_id uuid not null references public.profiles(id) on delete cascade,
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  last_at timestamptz not null default now(),
+  renter_read timestamptz not null default now(),
+  owner_read timestamptz not null default 'epoch',
+  created_at timestamptz not null default now(),
+  unique (listing_id, renter_id)
+);
+create index on public.threads(renter_id);
+create index on public.threads(owner_id);
+alter table public.threads enable row level security;
+create policy "participants see the conversation" on public.threads for select to authenticated
+  using (renter_id = auth.uid() or owner_id = auth.uid());
+
+create function public.in_thread(t uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.threads where id = t and auth.uid() in (renter_id, owner_id)) $$;
+
+-- Start (or reopen) a conversation about a live listing. Returns the conversation id.
+create function public.start_thread(p_listing uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare l public.listings; tid uuid;
+begin
+  if auth.uid() is null then raise exception 'Please sign in first.'; end if;
+  if public.is_banned() then raise exception 'Your account can no longer send messages.'; end if;
+  select * into l from public.listings where id = p_listing;
+  if l.id is null or l.status not in ('pending','verified') then raise exception 'This home is no longer available.'; end if;
+  if l.owner_id = auth.uid() then raise exception 'This is your own listing.'; end if;
+  insert into public.threads (listing_id, renter_id, owner_id) values (l.id, auth.uid(), l.owner_id)
+    on conflict (listing_id, renter_id) do update set listing_id = excluded.listing_id
+    returning id into tid;
+  return tid;
+end $$;
+revoke execute on function public.start_thread(uuid) from public, anon;
+grant execute on function public.start_thread(uuid) to authenticated;
+
+create function public.mark_thread_read(p_thread uuid) returns void
+language sql security definer set search_path = public as $$
+  update public.threads set
+    renter_read = case when renter_id = auth.uid() then now() else renter_read end,
+    owner_read  = case when owner_id  = auth.uid() then now() else owner_read  end
+  where id = p_thread and auth.uid() in (renter_id, owner_id) $$;
+revoke execute on function public.mark_thread_read(uuid) from public, anon;
+grant execute on function public.mark_thread_read(uuid) to authenticated;
+
+create table public.messages (
+  id uuid primary key default gen_random_uuid(),
+  thread_id uuid not null references public.threads(id) on delete cascade,
+  sender_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  body text not null check (char_length(trim(body)) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index on public.messages(thread_id, created_at);
+alter table public.messages enable row level security;
+create policy "participants read messages" on public.messages for select to authenticated using (public.in_thread(thread_id));
+create policy "participants send messages" on public.messages for insert to authenticated
+  with check (sender_id = auth.uid() and public.in_thread(thread_id) and not public.is_banned());
+
+-- ---------- tour requests ----------
+create table public.tours (
+  id uuid primary key default gen_random_uuid(),
+  thread_id uuid not null references public.threads(id) on delete cascade,
+  proposed_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  at timestamptz not null,
+  status text not null default 'pending' check (status in ('pending','confirmed','declined','cancelled')),
+  created_at timestamptz not null default now()
+);
+create index on public.tours(thread_id);
+alter table public.tours enable row level security;
+create policy "participants see tours" on public.tours for select to authenticated using (public.in_thread(thread_id));
+create policy "participants propose tours" on public.tours for insert to authenticated
+  with check (proposed_by = auth.uid() and public.in_thread(thread_id) and not public.is_banned()
+              and status = 'pending' and at > now() and at < now() + interval '120 days');
+
+-- Confirm or decline: only the other person. Cancel: either person.
+create function public.respond_tour(p_tour uuid, p_action text) returns void
+language plpgsql security definer set search_path = public as $$
+declare tr public.tours;
+begin
+  select * into tr from public.tours where id = p_tour;
+  if tr.id is null or not public.in_thread(tr.thread_id) then raise exception 'Tour not found.'; end if;
+  if p_action in ('confirmed','declined') then
+    if tr.proposed_by = auth.uid() then raise exception 'The other person has to answer this request.'; end if;
+    if tr.status <> 'pending' then raise exception 'This request was already answered.'; end if;
+  elsif p_action = 'cancelled' then
+    if tr.status not in ('pending','confirmed') then raise exception 'This tour is not active.'; end if;
+  else raise exception 'Unknown action.'; end if;
+  update public.tours set status = p_action where id = p_tour;
+  update public.threads set last_at = now() where id = tr.thread_id;
+end $$;
+revoke execute on function public.respond_tour(uuid, text) from public, anon;
+grant execute on function public.respond_tour(uuid, text) to authenticated;
+
+-- New message or tour request: move the conversation to the top and mark it read for the sender.
+create function public.after_thread_activity() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare who uuid := coalesce(auth.uid(), (to_jsonb(new)->>'sender_id')::uuid, (to_jsonb(new)->>'proposed_by')::uuid);
+begin
+  update public.threads set last_at = now(),
+    renter_read = case when renter_id = who then now() else renter_read end,
+    owner_read  = case when owner_id  = who then now() else owner_read  end
+  where id = new.thread_id;
+  return new;
+end $$;
+create trigger messages_activity after insert on public.messages for each row execute function public.after_thread_activity();
+create trigger tours_activity after insert on public.tours for each row execute function public.after_thread_activity();
+revoke execute on function public.after_thread_activity() from public, anon, authenticated;
+revoke execute on function public.my_alert_count() from public, anon;
+revoke execute on function public.in_thread(uuid) from public, anon;

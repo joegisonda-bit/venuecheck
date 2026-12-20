@@ -170,6 +170,21 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .spark i{flex:1;background:var(--coral);border-radius:3px 3px 0 0;opacity:.85}
 .place{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .place:last-child{border:0}
+.badge{background:var(--coral);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;font-weight:800}
+.badge[hidden]{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.inbox{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
+@media(max-width:760px){.inbox{grid-template-columns:1fr}.inbox.open .tlist{display:none}}
+.tlist{display:grid;gap:8px}
+.ti{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:400;min-height:0;line-height:1.35}
+.ti[aria-current=true]{outline:3px solid var(--teal);outline-offset:1px}
+.ti b{display:block}.ti .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-right:6px}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;padding:4px 2px;margin:12px 0}
+.msg{max-width:80%;padding:10px 14px;border-radius:18px;background:var(--bg);border:1px solid var(--line);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--tealbg);border-color:transparent}
+.msg time{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.tour{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 
 /* overlay */
 .ov{position:fixed;inset:0;background:rgba(30,12,8,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
@@ -212,7 +227,7 @@ footer a{color:var(--sun)}
   <nav class="scroll" aria-label="Sections">
    <a href="#homes">Homes</a><a href="#history">Recent rents &amp; sales</a><a href="#safety">Safety</a><a href="#commute">Commute</a><a href="#nearby">Things to do</a><a href="#neighbors">Neighbors</a><a href="#trust">Report &amp; trust</a>
   </nav>
-  <button type="button" class="ghost" id="authBtn" hidden>Sign in</button><a class="btn" href="#list">List your building</a>
+  <a class="btn ghost" id="inboxBtn" href="#inbox" hidden>Inbox <span class="badge" id="inboxN" hidden></span></a><button type="button" class="ghost" id="authBtn" hidden>Sign in</button><a class="btn" href="#list">List your building</a>
  </div>
 </header>
 
@@ -255,9 +270,25 @@ footer a{color:var(--sun)}
    </div>
    <div class="grid" id="list"></div>
   </div>
+  <div class="panel" id="alertBox" style="margin-top:22px">
+   <h3 style="margin-top:0">Get first dibs on new homes</h3>
+   <p class="small muted" style="margin-top:0">Save a search and new homes that match show up here the moment you sign in. <span id="wlCount"></span></p>
+   <div class="fg3"><label>Neighborhood<select id="alHood"><option value="">Anywhere</option></select></label>
+    <label>Max rent<input id="alMax" type="number" inputmode="numeric" min="300" max="50000" step="50" placeholder="No limit"></label>
+    <label>Bedrooms<select id="alBeds"><option value="">Any</option><option value="0">Studio or more</option><option value="1">1 or more</option><option value="2">2 or more</option><option value="3">3 or more</option></select></label></div>
+   <div class="btns"><button type="button" id="alSave">Save this search</button><span class="small muted" id="alMsg" role="status"></span></div>
+   <div id="myAlerts"></div>
+  </div>
   <p class="note" id="hNote">Sample listings and recent rents for illustration. Neighborhoods, subway lines, places and NYPD data are real.</p>
  </div></section>
 </div>
+
+<!-- INBOX -->
+<div class="view band" id="v-inbox" hidden><div class="wrap">
+ <h2>Messages &amp; tours</h2>
+ <p class="muted" style="max-width:62ch">Private conversations between renters and the people who post homes. Only the two of you can read them.</p>
+ <div class="inbox" id="inboxWrap"><div class="tlist" id="tList"></div><div class="panel" id="tPane"></div></div>
+</div></div>
 
 <!-- HISTORY -->
 <div class="view band" id="v-history" hidden><div class="wrap">
@@ -353,6 +384,7 @@ footer a{color:var(--sun)}
 <div class="view band" id="v-list" hidden><div class="wrap">
  <h2>List your building, direct to renters</h2>
  <p class="muted" style="max-width:62ch">For owners, on-site managers and leasing offices only. Posting is free, renters pay no fees, and every building is checked against ownership records before it gets a verified badge.</p>
+ <div id="wlOwners"></div>
  <div class="alert t"><b>Brokers and agents can't post here.</b>If you collect a commission or fee for placing tenants, this isn't the place for you. Listings found to be posted by brokers are removed and the account banned.</div>
  <form id="lForm" class="panel" style="margin-top:16px">
   <h3>About you and the building</h3>
@@ -431,7 +463,7 @@ footer a{color:var(--sun)}
   <p class="small muted" id="mPwNote">Set a password to sign in without waiting for an email link.</p>
   <div class="btns"><button type="button" class="ghost" id="mPwSave">Save password</button></div>
   <p class="small" id="mPwMsg" role="status"></p></div>
- <div class="danger"><b>Delete my account</b><p class="small muted">Removes your listings, photos, posts and reports for good. Moderation decisions already in the public ledger stay. See the <a href="privacy.html" target="_blank">privacy policy</a>.</p>
+ <div class="danger"><b>Delete my account</b><p class="small muted">Removes your listings, photos, posts, reports, messages and saved searches for good. Moderation decisions already in the public ledger stay. See the <a href="privacy.html" target="_blank">privacy policy</a>.</p>
   <div class="btns" id="mDelBox"><button type="button" class="warn" id="mDel">Delete my account</button></div></div>
 </form></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -702,7 +734,7 @@ function detail(id){const l=LID(id);if(!l)return;openId=id;const t=trust(l),h=H[
  <section><h3>Your commute</h3>${cms.length?`<div class="rows">${cms.map(x=>`<div class="row"><span>${esc(P[x.d.place].name)}</span><div class="track"><div class="fill" style="width:${Math.min(100,x.m/90*100)}%"></div></div><b>${x.m} min</b></div><p class="small" style="margin:-4px 0 6px">${hav(ll,P[x.d.place]).toFixed(1)} mi as the crow flies · <a href="${gdir(ll,P[x.d.place],x.d.mode)}">Real route ${modeL[x.d.mode]} in Google Maps</a></p>`).join('')}</div><p class="small muted">Estimated ${CM.peak?'at rush hour':'off-peak'}, one way. <a href="#commute" data-close>Change trips</a></p>`:`<p><a href="#commute" data-close>Add your trips</a> to see commute times.</p>`}<p class="small">Subway nearby ${h.lines.map(lineDot).join(' ')}</p></section>
  <section><h3>Safety around ${esc(h.name)}</h3>${SAF[h.id]?`<p>${SAF[h.id].t.toLocaleString('en-US')} crime complaints within half a mile this year, ${SAF[h.id].F.toLocaleString('en-US')} of them felonies. That's ${SAF[h.id].t<avgSaf()?'below':'above'} the average of the neighborhoods on Hearth.</p>`:`<p class="small muted">${safState==='fail'?'Live NYPD data loads on Hearth\'s own website.':'Loading NYPD data…'}</p>`}<p class="small"><a href="#safety" data-close data-hood="${h.id}">Full safety picture</a></p></section>
  <section><h3>Nearby</h3><div class="tags">${TODO[h.id].map(p=>`<span class="tag n">${esc(p[0])}</span>`).join('')}</div></section>
- <section><h3>Contact the building directly</h3><p>Phone <b>${esc(l.phone||'not given')}</b><br>Email <b>${esc(l.email||'not given')}</b></p><p class="small muted">You're talking to the ${esc((l.role||'owner').toLowerCase())}, not a broker. If anyone asks for a fee to show you this home, report it.</p></section>
+ <section><h3>Contact the building directly</h3>${mode==='supa'&&l.uid!==me&&!l.rentedAt&&!t.removed?`<div class="btns" style="margin-top:0"><button type="button" class="teal" data-msg="${esc(l.id)}">Message the building</button><button type="button" class="ghost" data-msg="${esc(l.id)}" data-tour="1">Request a tour</button></div>`:''}<p>Phone <b>${esc(l.phone||'not given')}</b><br>Email <b>${esc(l.email||'not given')}</b></p><p class="small muted">You're talking to the ${esc((l.role||'owner').toLowerCase())}, not a broker. If anyone asks for a fee to show you this home, report it.</p></section>
  <section><h3>Is this listing real?</h3><p class="small muted">${t.conf} ${t.conf===1?'person has':'people have'} toured and confirmed it. ${t.reports} report${t.reports===1?'':'s'} so far.</p>
   <div class="btns"><button class="teal" type="button" id="dConf" ${t.mineC?'disabled':''}>${t.mineC?'You confirmed it':'I toured it, it\'s real'}</button><button class="warn" type="button" id="dRep" ${t.mineR?'disabled':''}>${t.mineR?'You reported this':'Report this listing'}</button></div></section>
  </div>`;
@@ -858,12 +890,12 @@ async function uploadPhotos(lid,files,start,say){let done=0;
 function setPhotoMode(){const on=mode==='supa';$('#lPhotos').disabled=!on;if(!on)$('#lPhotoNote').textContent='Photo uploads work on the live site, once you are signed in.'}
 
 /* ---------- routing & events ---------- */
-const VIEWS=['homes','history','safety','commute','nearby','neighbors','trust','list'];
+const VIEWS=['homes','history','safety','commute','nearby','neighbors','trust','list','inbox'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'homes';
  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
-function render(){renderHomes();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();if(openId&&!$('#ov').hidden)detail(openId)}
+function render(){renderHomes();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();renderAlerts();renderInbox();if(openId&&!$('#ov').hidden)detail(openId)}
 const opts=HOODS.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('');
-$('#fHood').insertAdjacentHTML('beforeend',opts);$('#lHood').innerHTML=opts;$('#pHood').innerHTML=opts;
+$('#fHood').insertAdjacentHTML('beforeend',opts);$('#alHood').insertAdjacentHTML('beforeend',opts);$('#lHood').innerHTML=opts;$('#pHood').innerHTML=opts;
 const readF=()=>{const was=F.hood;F.hood=$('#fHood').value;if(F.hood!==was){if(F.hood){const h=H[F.hood];vb=fitBox((h.x-1.6)*K,(h.y-1.6)*K,(h.x+1.6)*K,(h.y+1.6)*K)}else vb=fitAll();fitReal(F.hood)}F.beds=$('#fBeds').value;F.max=$('#fMax').value;F.ver=$('#fVer').checked;F.sort=$('#fSort').value;renderHomes()};
 ['#fHood','#fBeds','#fMax','#fVer','#fSort'].forEach(s=>$(s).addEventListener('input',readF));
 $('#goSearch').onclick=()=>{readF();$('#resTitle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
@@ -884,6 +916,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
  if(d.gohood){$('#fHood').value=d.gohood;readF()}
  if(d.rm!==undefined){CM.dests.splice(+d.rm,1);return saveCM()}
  if(d.open)return detail(d.open);
+ if(d.msg){if(needAuth())return;return startThread(d.msg,!!d.tour)}
+ if(d.thread)return openThread(d.thread);
+ if(d.tr){const r=await SB.rpc('respond_tour',{p_tour:d.tr,p_action:d.act});if(r.error)return toast(r.error.message);toast(d.act==='confirmed'?'Tour confirmed.':d.act==='declined'?'Tour declined.':'Tour cancelled.');return refreshThread()}
+ if(d.alshow){const a=AL.find(x=>x.id===d.alshow);if(!a)return;$('#fHood').value=a.hood||'';$('#fMax').value=a.max_rent||'';$('#fBeds').value=a.min_beds==null?'':String(Math.min(3,a.min_beds));readF();SB.from('alerts').update({seen_at:new Date().toISOString()}).eq('id',a.id).then(loadAlerts);$('#resTitle').scrollIntoView({behavior:'smooth'});return}
+ if(d.aldel){const r=await SB.from('alerts').delete().eq('id',d.aldel);if(r.error)return toast('Could not remove that search.');toast('Search removed.');return loadAlerts()}
  if(d.mod)return moderate(d.mod,d.lid);
  if(d.rmph!==undefined){const x=PH.splice(+d.rmph,1)[0];if(x)URL.revokeObjectURL(x.url);return renderThumbs()}
  if(d.gal){const g=$('#gal');if(g)g.scrollBy({left:+d.gal*g.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
@@ -954,6 +991,82 @@ $('#mForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#m
  const r=await SB.from('profiles').update({display_name:n}).eq('id',session.user.id).select('display_name').maybeSingle();
  if(r.error||!r.data){$('#mMsg').textContent='Could not save your name. Please try again.';return}
  $('#mov').hidden=true;toast('Saved. Neighbors now see you as '+n+'.');await loadSB()});
+/* ---------- renter alerts (waitlist) ---------- */
+let AL=[],WL={};
+const alMatch=(a,l)=>(!a.hood||l.hood===a.hood)&&(!a.max_rent||l.rent<=a.max_rent)&&(a.min_beds==null||l.beds>=a.min_beds);
+async function loadAlerts(){if(mode!=='supa')return;
+ const [w,a]=await Promise.all([SB.rpc('waitlist_counts'),session?SB.from('alerts').select('*').order('created_at'):{data:[]}]);
+ WL=Object.fromEntries((w.data||[]).map(x=>[x.hood,+x.renters]));AL=a.data||[];renderAlerts()}
+function renderAlerts(){const box=$('#alertBox');if(!box)return;
+ if(mode!=='supa'){$('#alSave').disabled=true;$('#alMsg').textContent='Saved searches work on the live site.';$('#wlOwners').innerHTML='';return}
+ $('#alSave').disabled=false;const tot=Object.values(WL).reduce((a,b)=>a+b,0);
+ $('#wlCount').textContent=tot?`${tot} renter${tot===1?' is':'s are'} already waiting.`:'';
+ const live=visible().map(x=>x.l);
+ $('#myAlerts').innerHTML=AL.length?'<h4 style="margin:18px 0 4px">Your saved searches</h4>'+AL.map(a=>{const all=live.filter(l=>alMatch(a,l)),nw=all.filter(l=>l.at>Date.parse(a.seen_at)).length;
+  const lbl=[a.hood?H[a.hood]?.name:'Anywhere',a.min_beds==null?'':(a.min_beds?a.min_beds+'+ bedrooms':'Studio or more'),a.max_rent?'up to '+money(a.max_rent):''].filter(Boolean).join(' · ');
+  return `<div class="place"><span><b>${esc(lbl)}</b><br><span class="small ${nw?'':'muted'}">${nw?`<span class="badge">${nw} new</span> `:''}${all.length} home${all.length===1?'':'s'} match now</span></span><span class="btns" style="margin:0"><button type="button" class="ghost" data-alshow="${esc(a.id)}">Show</button><button type="button" class="ghost" data-aldel="${esc(a.id)}" aria-label="Remove this search">Remove</button></span></div>`}).join(''):'';
+ const rows=Object.entries(WL).filter(([h])=>H[h]).sort((a,b)=>b[1]-a[1]);
+ $('#wlOwners').innerHTML=tot?`<div class="panel" style="margin:16px 0"><b>${tot} renter${tot===1?' is':'s are'} waiting for homes on Hearth.</b>${rows.length?`<div class="tags" style="margin-top:10px">${rows.map(([h,n])=>`<span class="tag">${esc(H[h].name)}: ${n}</span>`).join('')}${WL.any?`<span class="tag n">Anywhere: ${WL.any}</span>`:''}</div>`:''}<p class="small muted" style="margin:10px 0 0">They saved a search and see new matching homes the moment they're posted.</p></div>`:''}
+$('#alSave').onclick=async()=>{if(needAuth())return;const mx=$('#alMax').value?Math.round(+$('#alMax').value):null;
+ if(mx!=null&&(mx<300||mx>50000)){$('#alMsg').textContent='Enter a max rent between $300 and $50,000.';return}
+ const r=await SB.from('alerts').insert({hood:$('#alHood').value||null,max_rent:mx,min_beds:$('#alBeds').value===''?null:+$('#alBeds').value});
+ if(r.error){$('#alMsg').textContent=/row-level/.test(r.error.message)?'You can save up to 10 searches.':'Could not save: '+r.error.message;return}
+ $('#alMsg').textContent='Saved. New homes that match will show here.';loadAlerts()};
+function alertNudge(){const n=AL.reduce((s,a)=>s+visible().filter(({l})=>alMatch(a,l)&&l.at>Date.parse(a.seen_at)).length,0);if(n)toast(`${n} new home${n===1?' matches':'s match'} your saved searches.`)}
+
+/* ---------- messages & tours ---------- */
+let TH=[],NAMES={},curT=null,CUR={msgs:[],tours:[]},inboxTimer=null;
+const unread=t=>Date.parse(t.last_at)>Date.parse(me===t.renter_id?t.renter_read:t.owner_read);
+const fmtDT=v=>new Date(v).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const SCAM=/\b(wire|zelle|venmo|cash ?app|western union|moneygram|gift ?cards?|bitcoin|crypto|usdt|pay (?:a |the )?(?:deposit|fee) (?:first|before|now|to hold)|holding fee|application fee of \$?(?:[3-9]\d|\d{3,}))/i;
+async function loadInbox(){if(mode!=='supa'||!session){TH=[];curT=null;$('#inboxBtn').hidden=true;$('#inboxN').hidden=true;return}
+ $('#inboxBtn').hidden=false;
+ const r=await SB.from('threads').select('*,listings(title,building,hood,rent,status)').order('last_at',{ascending:false}).limit(200);
+ TH=r.data||[];const ids=[...new Set(TH.flatMap(t=>[t.renter_id,t.owner_id]))].filter(x=>!NAMES[x]);
+ if(ids.length){const p=await SB.from('profiles').select('id,display_name').in('id',ids);(p.data||[]).forEach(x=>NAMES[x.id]=x.display_name)}
+ const n=TH.filter(unread).length;$('#inboxN').textContent=n;$('#inboxN').hidden=!n;renderInbox()}
+function renderInbox(){if(!$('#tList'))return;
+ if(mode!=='supa'||!session){$('#tList').innerHTML='<p class="muted">Sign in to message buildings and book tours.</p>';$('#tPane').hidden=true;return}
+ $('#tPane').hidden=false;
+ $('#tList').innerHTML=TH.length?TH.map(t=>{const L=t.listings||{},mine=t.owner_id===me,who=mine?(NAMES[t.renter_id]||'Renter'):(L.building||'The building');
+  return `<button type="button" class="ti" data-thread="${esc(t.id)}" aria-current="${t.id===curT}"><b>${unread(t)?'<span class="dot" aria-label="Unread"></span>':''}${esc(L.title||'Listing')}</b><span class="small muted">${mine?'Renter: ':''}${esc(who)} · ${esc(fmtDT(t.last_at))}</span></button>`}).join(''):'<p class="muted">No conversations yet. Open any home and tap <b>Message the building</b> or <b>Request a tour</b>.</p>';
+ if(!curT)$('#tPane').innerHTML='<p class="muted" style="margin:0">Choose a conversation.</p>'}
+async function startThread(lid,tour){const r=await SB.rpc('start_thread',{p_listing:lid});if(r.error)return toast(r.error.message);
+ closeOv();await loadInbox();location.hash='#inbox';await openThread(r.data);if(tour)setTimeout(()=>$('#tAt')?.focus(),50);else setTimeout(()=>$('#tBody')?.focus(),50)}
+async function openThread(id){curT=id;$('#inboxWrap').classList.add('open');await refreshThread(true)}
+async function refreshThread(scroll){if(!curT)return;const id=curT;
+ const [m,t]=await Promise.all([SB.from('messages').select('*').eq('thread_id',id).order('created_at').limit(500),SB.from('tours').select('*').eq('thread_id',id).order('at')]);
+ if(id!==curT)return;const before=CUR.msgs.length;CUR={msgs:m.data||[],tours:t.data||[]};
+ await SB.rpc('mark_thread_read',{p_thread:id});const th=TH.find(x=>x.id===id);if(th){if(me===th.renter_id)th.renter_read=new Date().toISOString();else th.owner_read=new Date().toISOString()}
+ const n=TH.filter(unread).length;$('#inboxN').textContent=n;$('#inboxN').hidden=!n;renderInbox();
+ drawThread(scroll||CUR.msgs.length!==before)}
+function drawThread(scroll){const th=TH.find(x=>x.id===curT);if(!th)return;const L=th.listings||{},mine=th.owner_id===me,other=mine?(NAMES[th.renter_id]||'the renter'):(L.building||'the building');
+ const draft=$('#tBody')?.value||'';const lv=LID(th.listing_id);
+ const tours=CUR.tours.filter(x=>x.status!=='declined'||Date.now()-Date.parse(x.created_at)<7*864e5);
+ const tag={pending:'<span class="tag a">Waiting for an answer</span>',confirmed:'<span class="tag">Confirmed</span>',declined:'<span class="tag w">Declined</span>',cancelled:'<span class="tag n">Cancelled</span>'};
+ const minAt=new Date(Date.now()+36e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+ $('#tPane').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div><h3 style="margin:0">${esc(L.title||'Listing')}</h3><span class="small muted">${esc(L.building||'')}${L.rent?' · '+money(L.rent)+'/mo':''} · talking with ${esc(other)}</span></div>
+  <span class="btns" style="margin:0"><button type="button" class="ghost" id="tBack">All conversations</button>${lv?`<button type="button" class="ghost" data-open="${esc(lv.id)}">View home</button>`:''}</span></div>
+  <div class="alert w" style="margin-top:12px"><b>Stay safe.</b>Tour the home before paying anything. Never wire money or pay with gift cards, crypto or payment apps to "hold" an apartment. If someone asks, <a href="#" data-repl="${esc(th.listing_id)}">report the listing</a>.</div>
+  <h4 style="margin:16px 0 0">Tours</h4>${tours.length?tours.map(x=>{const byMe=x.proposed_by===me;return `<div class="tour"><span><b>${esc(fmtDT(x.at))}</b><br><span class="small muted">${byMe?'You suggested this time':esc(mine?other:L.building||'The building')+' suggested this time'}</span></span><span class="btns" style="margin:0;align-items:center">${tag[x.status]}${x.status==='pending'&&!byMe?`<button type="button" class="teal" data-tr="${esc(x.id)}" data-act="confirmed">Confirm</button><button type="button" class="ghost" data-tr="${esc(x.id)}" data-act="declined">Decline</button>`:''}${(x.status==='pending'&&byMe)||x.status==='confirmed'?`<button type="button" class="ghost" data-tr="${esc(x.id)}" data-act="cancelled">Cancel</button>`:''}</span></div>`}).join(''):'<p class="small muted">No tours yet.</p>'}
+  <form id="tTour" class="btns" style="align-items:flex-end"><label style="flex:1;min-width:220px">${mine?'Suggest a time to show it':'Suggest a time to see it'}<input id="tAt" type="datetime-local" required min="${minAt}"></label><button type="submit" class="ghost">${mine?'Suggest time':'Request tour'}</button></form>
+  <h4 style="margin:18px 0 0">Messages</h4>
+  <div class="msgs" id="tMsgs" aria-live="polite">${CUR.msgs.length?CUR.msgs.map(m=>{const me1=m.sender_id===me;return `<div class="msg ${me1?'me':''}">${esc(m.body)}${!me1&&SCAM.test(m.body)?'<span class="tag w" style="display:inline-block;margin-top:6px">Careful: this mentions a payment method scammers use</span>':''}<time>${me1?'You':esc(mine?other:L.building||'Building')} · ${esc(fmtDT(m.created_at))}</time></div>`}).join(''):'<p class="small muted">Say hello and ask anything about the home.</p>'}</div>
+  <form id="tSend" style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1"><span class="sr">Message</span><textarea id="tBody" rows="2" maxlength="2000" placeholder="${mine?'Write a reply…':'Hi! Is this still available? When could I see it?'}" required></textarea></label><button type="submit">Send</button></form>`;
+ $('#tBody').value=draft;
+ if(scroll){const b=$('#tMsgs');b.scrollTop=b.scrollHeight}
+ $('#tBack').onclick=()=>{curT=null;$('#inboxWrap').classList.remove('open');renderInbox()};
+ $('#tBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#tSend').requestSubmit()}});
+ $('#tSend').addEventListener('submit',async e=>{e.preventDefault();const body=$('#tBody').value.trim();if(!body)return;
+  const r=await SB.from('messages').insert({thread_id:curT,body});if(r.error)return toast('Could not send: '+r.error.message);$('#tBody').value='';await refreshThread(true);loadInbox()});
+ $('#tTour').addEventListener('submit',async e=>{e.preventDefault();const v=$('#tAt').value;if(!v)return;const at=new Date(v);
+  if(at<Date.now()+30*6e4)return toast('Pick a time at least an hour from now.');
+  const r=await SB.from('tours').insert({thread_id:curT,at:at.toISOString()});if(r.error)return toast('Could not send the request: '+r.error.message);toast('Tour request sent.');await refreshThread(true);loadInbox()});
+ renderInboxListOnly()}
+function renderInboxListOnly(){$$('#tList .ti').forEach(b=>b.setAttribute('aria-current',b.dataset.thread===curT))}
+setInterval(()=>{if(mode==='supa'&&session&&!document.hidden){loadInbox();if(location.hash==='#inbox'&&curT&&!$('#tBody')?.matches(':focus'))refreshThread()}},15000);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-repl]');if(!a)return;e.preventDefault();if(LID(a.dataset.repl))openReport(a.dataset.repl);else toast('This listing is no longer shown.')});
+
 const mapL=r=>({id:r.id,title:r.title,complex:r.building,role:r.poster_role,hood:r.hood,addr:r.address,beds:r.beds,baths:+r.baths,sqft:r.sqft||0,rent:r.rent,dep:r.deposit,
  availAt:r.available_on?Date.parse(r.available_on+'T12:00'):Date.parse(r.created_at),desc:r.description||'',phone:r.phone||'',email:r.email||'',uid:r.owner_id,at:Date.parse(r.created_at),
  status:r.status,rc:r.report_count,cc:r.confirm_count,rentedAt:r.rented_at?Date.parse(r.rented_at):null,ver:r.status==='verified'?'Ownership record checked':'',feat:[],c:COLS[hsh(r.id)%6],fl:3+hsh(r.id)%5});
@@ -978,7 +1091,8 @@ async function loadSB(){
  S.ledger=(lg.data||[]).map(r=>({listingId:r.listing_id,title:r.title,action:r.action,why:r.why,at:Date.parse(r.created_at)}));
  S.posts=(ps.data||[]).map(r=>({id:r.id,hood:r.hood,kind:r.kind,text:r.body,uid:r.user_id,name:r.profiles?.display_name||'',at:Date.parse(r.created_at)}));
  S.bans=[];
- $('#authBtn').textContent=session?(myProf?.display_name||'Account'):'Sign in';render()}
+ $('#authBtn').textContent=session?(myProf?.display_name||'Account'):'Sign in';render();
+ await Promise.all([loadAlerts(),loadInbox()]);if(session&&!alertNudge.done){alertNudge.done=1;alertNudge()}}
 async function sbPut(coll,doc){let r;
  if(coll==='reports')r=await SB.from('reports').insert({listing_id:doc.listingId,reporter_id:me,reason:doc.reason,note:doc.note||null});
  else if(coll==='confirms')r=await SB.from('confirmations').insert({listing_id:doc.listingId,user_id:me});
