@@ -36,3 +36,24 @@ where id = (select id from auth.users where email = 'person@example.com');
 ## Still sample data
 
 The recent-rents comparison and the price history use sample figures until enough leases close on Hearth. Replace them with real data (closed Hearth leases, NYC Department of Finance rolling sales) before relying on the price check.
+
+## iPhone app
+
+The `ios/` folder is an Xcode project (made with Capacitor) that bundles this website as an iPhone app.
+Inside the app, sign-in uses email and password only, because email links open in Safari.
+
+To update the app after changing the website:
+
+```
+npm install
+npm run ios        # copies the site into www/ and into the Xcode project (needs Node 24+)
+```
+
+To publish to the App Store:
+
+1. Join the Apple Developer Program ($99 a year) at developer.apple.com.
+2. In App Store Connect, create an app with bundle ID `com.hearthnyc.app`.
+3. Either open `ios/App/App.xcodeproj` in Xcode on a Mac (pick your team under Signing, then Product → Archive → Distribute),
+   or connect this GitHub repository to a cloud build service such as Codemagic, which builds and uploads without a Mac.
+4. In App Store Connect add screenshots, the privacy policy URL (https://hearth-nyc.netlify.app/privacy.html),
+   a support URL, and a demo account for Apple's reviewers, then submit for review.

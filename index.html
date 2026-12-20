@@ -908,8 +908,10 @@ function needAuth(){if(mode==='supa'&&!session){openAuth();return true}return fa
 let aPw=true;
 function aMode(pw){aPw=pw;$('#aUsePw').setAttribute('aria-pressed',pw);$('#aUseLink').setAttribute('aria-pressed',!pw);$('#aPwBox').hidden=!pw;$('#aLinkNote').hidden=pw;$('#aNew').style.display=pw?'':'none';$('#aPw').required=pw;$('#aGo').textContent=pw?'Sign in':'Email me a link';$('#aMsg').textContent=''}
 $('#aUsePw').onclick=()=>aMode(true);$('#aUseLink').onclick=()=>aMode(false);
-function openAuth(){$('#aMsg').textContent='';aMode(aPw);$('#aov').hidden=false;$('#aEmail').focus()}
-const back=()=>location.origin+location.pathname;
+const NATIVE=!!window.Capacitor?.isNativePlatform?.();
+if(NATIVE){$('.seg').style.display='none'}
+function openAuth(){$('#aMsg').textContent='';aMode(NATIVE||aPw);$('#aov').hidden=false;$('#aEmail').focus()}
+const back=()=>NATIVE?'https://hearth-nyc.netlify.app/':location.origin+location.pathname;
 const authErr=m=>/invalid login/i.test(m)?'That email and password don\'t match. If you have only used email links so far, sign in with a link once and set a password in your account.':/not confirmed/i.test(m)?'Please confirm your email first: open the link we sent when you created your account.':/already registered|already exists/i.test(m)?'There is already an account with this email. Sign in instead, or use “Forgot your password?”.':m;
 $('#aNew').onclick=async()=>{const em=$('#aEmail').value.trim(),pw=$('#aPw').value;
  if(!$('#aEmail').checkValidity()||pw.length<8){$('#aMsg').textContent='Enter your email and a password of at least 8 characters.';return}

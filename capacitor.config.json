@@ -1,0 +1,9 @@
+{
+  "appId": "com.hearthnyc.app",
+  "appName": "Hearth",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#fff7f0"
+  }
+}
