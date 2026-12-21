@@ -558,7 +558,7 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
  <div><h3 style="color:#fff">Hearth</h3><p>New York apartments from the buildings themselves. No brokers, no broker fees, no bait.</p></div>
  <div><b>Renting safely</b><p class="small">Never pay a deposit before you tour. Never wire money or pay in gift cards. In NYC, application fees are capped at $20, and under the FARE Act renters don't pay for a broker the landlord hired.</p></div>
  <div><b>Emergencies</b><p class="small">If you are in danger, call 911. Report illegal rental fees or scams to NYC's Department of Consumer and Worker Protection through 311.</p></div>
-</div><div class="wrap legal"><a href="#trust">How we stop scams</a><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy policy</a><a href="mailto:hearthnycmove@gmail.com">Contact us</a><span>Hearth, New York City</span></div></footer>
+</div><div class="wrap legal"><a href="/apartments/">Browse neighborhoods</a><a href="#trust">How we stop scams</a><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy policy</a><a href="mailto:hearthnycmove@gmail.com">Contact us</a><span>Hearth, New York City</span></div></footer>
 
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheet"></div></div>
 <div class="ov" id="rov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rTitle"><button class="x" type="button" id="rClose" aria-label="Close">×</button><form class="pad" id="rForm">
@@ -1454,6 +1454,7 @@ $('#rov').addEventListener('click',e=>{if(e.target.id==='rov')rClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#mov').hidden=true;$('#aov').hidden=true;if(!$('#ov').hidden||!$('#rov').hidden)closeOv()}});
 let lastHash=location.hash;addEventListener('hashchange',()=>{const was=lastHash;lastHash=location.hash;closeOv();route();const tabSwap=/^#(homes|match)?$/.test(was)&&/^#(homes|match)$/.test(location.hash)&&scrollY>200;if(location.hash==='#match'&&!tabSwap)$('#hTabs').scrollIntoView({block:'start'});else if(!tabSwap)scrollTo(0,0)});
 addEventListener('claude:export',e=>e.detail.setRows('#list',visible().map(({l,t})=>({Listing:l.title,Building:l.complex,Neighborhood:H[l.hood]?.name,Size:bedL(l.beds),Rent:money(l.rent),'Broker fee':'$0',Verified:t.verified?'Yes':'Pending','Price check':t.f.flag,Reports:t.reports,'Confirmed real':t.conf,Phone:l.phone||'',Email:l.email||''}))));
+{const qh=new URLSearchParams(location.search).get('hood');if(qh&&H[qh]){$('#fHood').value=qh;F.hood=qh;hHood=sHood=nHood=pF=qh;$('#pHood').value=qh;const h=H[qh];vb=fitBox((h.x-1.6)*K,(h.y-1.6)*K,(h.x+1.6)*K,(h.y+1.6)*K);history.replaceState(null,'',location.pathname+location.hash)}}
 heroArt();setMode(mapMode);route();if(location.hash==='#match')requestAnimationFrame(()=>$('#hTabs').scrollIntoView({block:'start'}));loadSafety();setPhotoMode();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
