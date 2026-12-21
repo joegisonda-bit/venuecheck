@@ -486,7 +486,7 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
 <!-- TRUST -->
 <div class="view band" id="v-stats" hidden><div class="wrap">
  <h2>Visitors</h2>
- <p class="muted" style="max-width:62ch">Only moderators see this. A visitor is one browser; each page counts once per visitor per day. No names, emails or IP addresses are kept.</p>
+ <p class="muted" style="max-width:62ch">Only moderators see this. Each person counts once, even if they come back or switch browsers. Your own visits, and anyone on your Wi-Fi, are left out. No names, emails or IP addresses are kept.</p>
  <div id="stOut"><p class="muted">Loading…</p></div>
 </div></div>
 
@@ -1386,11 +1386,11 @@ function setPhotoMode(){const on=mode==='supa';$('#lPhotos').disabled=!on;if(!on
 /* ---------- routing & events ---------- */
 const AREA=['history','safety','commute','nearby'];
 let pvQ=null;
+function getVid(){let vid=store('vid');if(!/^[a-z0-9]{8,40}$/.test(vid||'')){vid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>(b%36).toString(36)).join('');store('vid',vid)}return vid}
 function logView(pg){if(!/^[a-z]{1,20}$/.test(pg)||pg==='stats')return;if(mode!=='supa'||!SB){pvQ=pg;return}
  const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});let seen=store('pv')||{};if(seen.d!==day)seen={d:day,p:[]};
  if(seen.p.includes(pg))return;seen.p.push(pg);store('pv',seen);
- let vid=store('vid');if(!/^[a-z0-9]{8,40}$/.test(vid||'')){vid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>(b%36).toString(36)).join('');store('vid',vid)}
- SB.rpc('log_view',{p_page:pg,p_vid:vid}).then(()=>{},()=>{})}
+ SB.rpc('log_view',{p_page:pg,p_vid:getVid()}).then(()=>{},()=>{})}
 const PGN={homes:'Homes',match:'Neighborhoods that fit me',history:'Prices',safety:'Safety',commute:'Commute',nearby:'Things to do',neighbors:'Ask neighbors',trust:'How we stop scams',list:'List your building',inbox:'Messages'};
 let stBusy=false;
 async function renderStats(){$('#statsBtn').hidden=!(mode==='supa'&&owner);if($('#v-stats').hidden||stBusy)return;const o=$('#stOut');
@@ -1610,7 +1610,7 @@ const mapL=r=>({id:r.id,title:r.title,complex:r.building,role:r.poster_role,hood
 async function loadSB(){
  me=session?.user?.id||me;myProf=null;
  if(session){const r=await SB.from('profiles').select('*').eq('id',session.user.id).maybeSingle();myProf=r.data||null}
- owner=!!myProf?.is_moderator;
+ owner=!!myProf?.is_moderator;if(owner)SB.rpc('hide_my_visits',{p_vid:getVid()}).then(()=>{},()=>{});
  const none={data:[]};
  const [ls,rp,cf,lg,ps,pf,ph]=await Promise.all([
   SB.from('listings').select('*').order('created_at',{ascending:false}).limit(1000),

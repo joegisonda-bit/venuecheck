@@ -509,3 +509,17 @@ revoke execute on function public.view_stats() from public, anon;
 grant execute on function public.view_stats() to authenticated;
 revoke execute on function public.log_view(text, text) from public;
 grant execute on function public.log_view(text, text) to anon, authenticated;
+
+-- Visitor counter v2 (migration: visitor_counter_dedupe): page_views gains net/dev, which are
+-- daily-salted hashes of network and network+browser (IPs are never stored). Moderators'
+-- browsers go in hidden_vids; view_stats() leaves them and their networks out and counts a
+-- device seen in several browsers on one day as one person. Full bodies live in the migration.
+-- create table public.app_salt (...); create table public.hidden_vids (...);
+-- function public.hide_my_visits(p_vid text)  -- moderators only
+
+-- Email alerts (migration: notify_on_new_posts): after insert on posts and listings,
+-- pg_net calls the notify-post edge function (supabase/functions/notify-post), which emails
+-- hearthnycmove@gmail.com through Resend once RESEND_API_KEY is set as a function secret.
+-- create table public.notify_log (kind text, id uuid, primary key (kind, id));
+-- create trigger notify_new_post after insert on public.posts ... execute function public.notify_new_row();
+-- create trigger notify_new_listing after insert on public.listings ... execute function public.notify_new_row();
