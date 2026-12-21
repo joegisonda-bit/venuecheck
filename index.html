@@ -1387,7 +1387,13 @@ function setPhotoMode(){const on=mode==='supa';$('#lPhotos').disabled=!on;if(!on
 const AREA=['history','safety','commute','nearby'];
 let pvQ=null;
 function getVid(){let vid=store('vid');if(!/^[a-z0-9]{8,40}$/.test(vid||'')){vid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>(b%36).toString(36)).join('');store('vid',vid)}return vid}
-function logView(pg){if(!/^[a-z]{1,20}$/.test(pg)||pg==='stats')return;if(mode!=='supa'||!SB){pvQ=pg;return}
+// Count a visit only once someone is really there: they stay 4 seconds with the page in view, or scroll, tap or type.
+// Link-preview and security scanners load the page and leave within a second.
+let pvReal=false;const pvWait=[];
+{const go=()=>{if(pvReal)return;pvReal=true;['pointerdown','keydown','scroll','touchstart'].forEach(e=>removeEventListener(e,go,true));pvWait.splice(0).forEach(logView)};
+ ['pointerdown','keydown','scroll','touchstart'].forEach(e=>addEventListener(e,go,{capture:true,passive:true}));
+ let t=0;const tick=()=>{if(pvReal)return;if(document.visibilityState==='visible'&&++t>=4)return go();setTimeout(tick,1000)};setTimeout(tick,1000)}
+function logView(pg){if(!/^[a-z]{1,20}$/.test(pg)||pg==='stats')return;if(!pvReal||navigator.webdriver){if(!navigator.webdriver&&!pvWait.includes(pg))pvWait.push(pg);return}if(mode!=='supa'||!SB){pvQ=pg;return}
  const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});let seen=store('pv')||{};if(seen.d!==day)seen={d:day,p:[]};
  if(seen.p.includes(pg))return;seen.p.push(pg);store('pv',seen);
  SB.rpc('log_view',{p_page:pg,p_vid:getVid()}).then(()=>{},()=>{})}
