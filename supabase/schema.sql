@@ -472,3 +472,40 @@ begin
                            nullif(split_part(new.email, '@', 1), ''), 'Neighbor'));
   return new;
 end $$;
+
+-- Anonymous visitor counter (migration: visitor_counter)
+create table public.page_views (
+  day date not null default (now() at time zone 'America/New_York')::date,
+  page text not null check (page ~ '^[a-z]{1,20}$'),
+  vid text not null check (vid ~ '^[a-z0-9]{8,40}$'),
+  at timestamptz not null default now(),
+  primary key (day, page, vid)
+);
+alter table public.page_views enable row level security;
+create function public.log_view(p_page text, p_vid text) returns void
+language sql security definer set search_path = public as $$
+  insert into public.page_views(page, vid) values (p_page, p_vid) on conflict do nothing;
+$$;
+create function public.view_stats() returns json
+language plpgsql security definer set search_path = public as $$
+declare d date := (now() at time zone 'America/New_York')::date; r json;
+begin
+  if not public.is_mod() then raise exception 'Only moderators can do this'; end if;
+  select json_build_object(
+    'today', (select json_build_object('visitors', count(distinct vid), 'views', count(*)) from page_views where day = d),
+    'week',  (select json_build_object('visitors', count(distinct vid), 'views', count(*)) from page_views where day > d - 7),
+    'month', (select json_build_object('visitors', count(distinct vid), 'views', count(*)) from page_views where day > d - 30),
+    'all',   (select json_build_object('visitors', count(distinct vid), 'views', count(*)) from page_views),
+    'days',  (select coalesce(json_agg(x order by x.day), '[]') from (
+               select g::date as day, (select count(distinct vid) from page_views p where p.day = g::date) as visitors
+               from generate_series(d - 13, d, interval '1 day') g) x),
+    'pages', (select coalesce(json_agg(x), '[]') from (
+               select page, count(*) as views from page_views where day > d - 30
+               group by page order by count(*) desc limit 8) x)
+  ) into r;
+  return r;
+end $$;
+revoke execute on function public.view_stats() from public, anon;
+grant execute on function public.view_stats() to authenticated;
+revoke execute on function public.log_view(text, text) from public;
+grant execute on function public.log_view(text, text) to anon, authenticated;

@@ -317,7 +317,7 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
   <nav class="scroll" aria-label="Sections">
    <a href="#homes">Homes</a><a href="#history">Neighborhoods</a><a href="#neighbors">Ask neighbors</a>
   </nav>
-  <a class="btn ghost" id="inboxBtn" href="#inbox" hidden>Inbox <span class="badge" id="inboxN" hidden></span></a><button type="button" class="ghost" id="authBtn" hidden>Sign in</button><a class="btn" href="#list">List your building</a>
+  <a class="btn ghost" id="statsBtn" href="#stats" hidden>Visitors</a><a class="btn ghost" id="inboxBtn" href="#inbox" hidden>Inbox <span class="badge" id="inboxN" hidden></span></a><button type="button" class="ghost" id="authBtn" hidden>Sign in</button><a class="btn" href="#list">List your building</a>
  </div>
 </header>
 
@@ -484,6 +484,12 @@ button.wide,.btn.wide{width:100%;justify-content:center;margin-top:16px;min-heig
 </div></div>
 
 <!-- TRUST -->
+<div class="view band" id="v-stats" hidden><div class="wrap">
+ <h2>Visitors</h2>
+ <p class="muted" style="max-width:62ch">Only moderators see this. A visitor is one browser; each page counts once per visitor per day. No names, emails or IP addresses are kept.</p>
+ <div id="stOut"><p class="muted">Loading…</p></div>
+</div></div>
+
 <div class="view band" id="v-trust" hidden><div class="wrap">
  <h2>Neighbors keep this place honest</h2>
  <p class="muted" style="max-width:66ch">Bait prices, phantom units and brokers posing as owners are reported by the community, reviewed in the open and removed. Every decision is written to the public ledger below.</p>
@@ -1379,11 +1385,30 @@ function setPhotoMode(){const on=mode==='supa';$('#lPhotos').disabled=!on;if(!on
 
 /* ---------- routing & events ---------- */
 const AREA=['history','safety','commute','nearby'];
-const VIEWS=['homes','history','safety','commute','nearby','neighbors','trust','list','inbox'];
+let pvQ=null;
+function logView(pg){if(!/^[a-z]{1,20}$/.test(pg)||pg==='stats')return;if(mode!=='supa'||!SB){pvQ=pg;return}
+ const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});let seen=store('pv')||{};if(seen.d!==day)seen={d:day,p:[]};
+ if(seen.p.includes(pg))return;seen.p.push(pg);store('pv',seen);
+ let vid=store('vid');if(!/^[a-z0-9]{8,40}$/.test(vid||'')){vid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>(b%36).toString(36)).join('');store('vid',vid)}
+ SB.rpc('log_view',{p_page:pg,p_vid:vid}).then(()=>{},()=>{})}
+const PGN={homes:'Homes',match:'Neighborhoods that fit me',history:'Prices',safety:'Safety',commute:'Commute',nearby:'Things to do',neighbors:'Ask neighbors',trust:'How we stop scams',list:'List your building',inbox:'Messages'};
+let stBusy=false;
+async function renderStats(){$('#statsBtn').hidden=!(mode==='supa'&&owner);if($('#v-stats').hidden||stBusy)return;const o=$('#stOut');
+ if(mode!=='supa'){o.innerHTML='<p class="muted">Visitor counts work on the live site.</p>';return}
+ if(!owner){o.innerHTML='<p class="muted">Sign in with a moderator account to see visitor counts.</p>';return}
+ stBusy=true;const {data:d,error}=await SB.rpc('view_stats');stBusy=false;
+ if(error||!d){o.innerHTML='<p class="muted">Could not load visitor counts. Please try again.</p>';return}
+ const n=x=>Number(x).toLocaleString('en-US'),fig=(l,x)=>`<div><span class="big">${n(x.visitors)}</span><span class="small muted">${l}<br>${n(x.views)} page view${x.views==1?'':'s'}</span></div>`;
+ const mx=Math.max(1,...d.days.map(x=>x.visitors)),pm=Math.max(1,...d.pages.map(x=>x.views));
+ o.innerHTML=`<div class="panel"><h3>Visitors</h3><div class="figs">${fig('today',d.today)}${fig('last 7 days',d.week)}${fig('last 30 days',d.month)}${fig('all time',d.all)}</div></div>
+ <div class="cols" style="margin-top:20px"><div class="panel"><h3>Visitors per day</h3><p class="small muted">Last 14 days</p><div class="rows">${d.days.map(x=>`<div class="row"><span>${new Date(x.day+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span><div class="track"><div class="fill" style="width:${(x.visitors/mx*100).toFixed(1)}%"></div></div><b>${n(x.visitors)}</b></div>`).join('')}</div></div>
+ <div class="panel"><h3>Most viewed pages</h3><p class="small muted">Last 30 days</p><div class="rows">${d.pages.length?d.pages.map(x=>`<div class="row"><span>${esc(PGN[x.page]||x.page)}</span><div class="track"><div class="fill" style="width:${(x.views/pm*100).toFixed(1)}%"></div></div><b>${n(x.views)}</b></div>`).join(''):'<p class="muted">No visits yet.</p>'}</div></div></div>
+ <div class="btns"><button type="button" class="ghost" onclick="renderStats()">Refresh</button></div>`}
+const VIEWS=['stats','homes','history','safety','commute','nearby','neighbors','trust','list','inbox'];
 let HT='homes';
 function route(){const hs=location.hash.slice(1);const v=VIEWS.includes(hs)?hs:'homes';setHT(hs==='match'?'fit':'homes',true);
- VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('.gTabs').forEach(t=>t.innerHTML=[['history','Prices'],['safety','Safety'],['commute','Commute'],['nearby','Things to do']].map(([k,n])=>`<a role="tab" href="#${k}" aria-selected="${k===v}">${n}</a>`).join(''));$$('nav a').forEach(a=>a.getAttribute('href')==='#'+(AREA.includes(v)?'history':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
-function render(){renderHomes();renderMatch();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();renderAlerts();renderInbox();if(openId&&!$('#ov').hidden)detail(openId)}
+ VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);logView(hs==='match'?'match':v);$$('.gTabs').forEach(t=>t.innerHTML=[['history','Prices'],['safety','Safety'],['commute','Commute'],['nearby','Things to do']].map(([k,n])=>`<a role="tab" href="#${k}" aria-selected="${k===v}">${n}</a>`).join(''));$$('nav a').forEach(a=>a.getAttribute('href')==='#'+(AREA.includes(v)?'history':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
+function render(){renderStats();renderHomes();renderMatch();renderHistory();renderSafety();renderCommute();renderNearby();renderNeighbors();renderTrust();renderMine();renderAlerts();renderInbox();if(openId&&!$('#ov').hidden)detail(openId)}
 const opts=hoodOpts('');
 document.addEventListener('change',e=>{const k=e.target.dataset?.pick;if(!k)return;const v=e.target.value;
  if(['hh','sh','nh'].includes(k)&&H[v]){hHood=v;if(k!=='sh'){sHood=v;store('sHood',v)}if(k!=='nh'){nHood=v;store('nHood',v)}}
@@ -1624,7 +1649,7 @@ async function connectSupabase(){const C=window.HEARTH_CONFIG;if(!C?.supabaseUrl
  session=(await SB.auth.getSession()).data.session;
  SB.auth.onAuthStateChange((ev,s)=>{const was=session?.user?.id;session=s;if(s)store('hadAcct',1);if(s?.user?.id!==was){$('#aov').hidden=true;loadSB()}
   if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{openAcct();$('#mPwNote').textContent='Choose a new password for your account.';$('#mPw').focus()},300)});
- setPhotoMode();await loadSB();return true}
+ setPhotoMode();await loadSB();if(pvQ){const q=pvQ;pvQ=null;logView(q)}return true}
 (async()=>{try{
  if(await connectSupabase().catch(e=>{console.warn('Hearth backend unavailable',e);return false}))return;
  const c=window.claude;if(!c?.use)return;
