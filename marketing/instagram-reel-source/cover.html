@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#241a24}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Outfit,sans-serif;color:#fff}
+.sc{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.h{font:800 92px/1.02 Outfit;letter-spacing:-2px}
+.h2{font:800 74px/1.05 Outfit;letter-spacing:-1.5px}
+.k{font:800 40px 'Nunito Sans';letter-spacing:.5px}
+.w{display:inline-block;will-change:transform}
+/* chat */
+.bub{position:absolute;max-width:720px;padding:30px 40px;border-radius:46px;font:700 44px/1.28 'Nunito Sans';box-shadow:0 18px 40px #0003}
+.me{right:90px;background:#f2694b;color:#fff;border-bottom-right-radius:12px}
+.them{left:90px;background:#fff;color:#2b1a17;border-bottom-left-radius:12px}
+.dots{display:flex;gap:14px;padding:34px 40px}
+.dots i{width:20px;height:20px;border-radius:50%;background:#b9a49b;display:block}
+.stamp{position:absolute;left:540px;top:1330px;border:16px solid #e0352b;color:#e0352b;font:800 200px/1 Outfit;padding:14px 56px 24px;border-radius:34px;background:#fff2ee;letter-spacing:8px;box-shadow:0 30px 80px #0006}
+/* cards */
+.card{position:absolute;width:640px;border-radius:52px;overflow:hidden;background:#fff;color:#2b1a17;box-shadow:0 40px 90px #3a120655}
+.card .art{height:470px;position:relative}
+.card .b{padding:34px 44px 44px;font-family:'Nunito Sans'}
+.card .pr{font:800 84px/1 Outfit;letter-spacing:-1.5px}
+.card .pr small{font:700 38px 'Nunito Sans';color:#7a625a;letter-spacing:0}
+.card .m{font:700 38px 'Nunito Sans';color:#5e4a44;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.chip{border-radius:999px;padding:10px 22px;font:800 30px 'Nunito Sans';background:#e3f3f1;color:#0d6b68}
+.chip.c{background:#fde7df;color:#b8402a}
+.ex{position:absolute;left:26px;top:26px;background:#2b1a17cc;color:#fff;font:800 26px 'Nunito Sans';letter-spacing:2px;padding:10px 18px;border-radius:14px}
+/* map */
+.tag{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#2b1a17;border-radius:22px;padding:12px 22px;font:800 34px 'Nunito Sans';white-space:nowrap;box-shadow:0 10px 26px #0003}
+.tag b{color:#0d6b68}
+.tag:after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top-color:#fff}
+.tag.on{background:#f2694b;color:#fff}.tag.on b{color:#fff}.tag.on:after{border-top-color:#f2694b}
+.tag.sm{padding:8px 16px;font-size:28px}
+.tag.l{transform:translate(-34px,-100%)!important}.tag.l:after{left:34px}.tag.r{transform:translate(calc(-100% + 34px),-100%)!important}.tag.r:after{left:auto;right:6px}
+.pref{position:absolute;display:flex;align-items:center;gap:16px;background:#fff;color:#2b1a17;border-radius:999px;padding:18px 32px 18px 20px;font:800 38px 'Nunito Sans';box-shadow:0 12px 30px #0002}
+.pref i{width:56px;height:56px;border-radius:50%;background:#f2694b;display:grid;place-items:center;font-style:normal;color:#fff}
+.pane{position:absolute;left:90px;right:90px;background:#fff;color:#2b1a17;border-radius:44px;padding:36px 44px;box-shadow:0 30px 70px #0004;font-family:'Nunito Sans'}
+/* phone */
+.phone{position:absolute;width:600px;height:1180px;border-radius:92px;background:#1b1311;padding:22px;box-shadow:0 50px 120px #0007, inset 0 0 0 3px #3b2b27}
+.screen{position:relative;width:100%;height:100%;border-radius:72px;overflow:hidden;background:#fff}
+.screen img{position:absolute;left:0;top:86px;width:556px}
+.notch{position:absolute;left:50%;top:18px;width:170px;height:46px;margin-left:-85px;border-radius:30px;background:#1b1311;z-index:2}
+.tap{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#f2694b55;border:6px solid #f2694b}
+.ln{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;font:800 34px Outfit;margin-right:10px}
+.bar{height:26px;border-radius:13px;background:#f2694b}
+.trk{height:26px;border-radius:13px;background:#f6e3d8;flex:1}
+.logo{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:34px;font:800 180px/1 Outfit;letter-spacing:-5px}
+.cta{position:absolute;left:50%;transform:translateX(-50%);background:#fff;color:#c4472c;border-radius:999px;padding:36px 76px;font:800 66px Outfit;white-space:nowrap;box-shadow:0 24px 60px #0004;display:flex;align-items:center;gap:22px}
+</style></head><body><div id="s"></div>
+<script>
+const S=document.getElementById('s'),D=window.DATA,MAPD=window.MAP;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const ease=x=>1-Math.pow(1-cl(x),3), eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const el=(tag,cls,html,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;(parent||S).appendChild(e);return e};
+const st=(e,o)=>Object.assign(e.style,o);
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+// split text into animated words
+function words(e){e.innerHTML=e.innerHTML.split(/(<br>)/).map(p=>p==='<br>'?p:p.split(' ').filter(Boolean).map(w=>`<span class="w">${w}</span>`).join(' ')).join('');return[...e.querySelectorAll('.w')]}
+function inWords(ws,t,t0,stg=.06,dur=.45){ws.forEach((w,i)=>{const p=ease(seg(t,t0+i*stg,t0+i*stg+dur));st(w,{opacity:p,transform:`translateY(${(1-p)*60}px)`})})}
+const LINEC=D.linec;const dot=l=>`<span class="ln" style="background:${LINEC[l]||'#808183'};color:${/[NQRW]/.test(l)?'#2b1a17':'#fff'}">${l}</span>`;
+
+/* ---------- skyline art ---------- */
+function skyline(seed,W,H,opt={}){const r=rnd(seed);let s='';let x=-20;const pal=opt.pal||['#c8553d','#7a5c9e','#e07b4a','#b8402a','#d9684a','#6a4c8c'];
+ const lit=[];while(x<W){const w=150+r()*170,h=H*(.42+r()*.5),c=pal[Math.floor(r()*pal.length)];const y=H-h;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="14" fill="#0002"/>`;
+  if(r()>.55){const tx=x+w*.25+r()*w*.3;s+=`<g fill="#7d4a35"><rect x="${tx}" y="${y-70}" width="60" height="52" rx="6"/><path d="M${tx-6} ${y-70}l36-30 36 30z"/><rect x="${tx+8}" y="${y-18}" width="6" height="18"/><rect x="${tx+46}" y="${y-18}" width="6" height="18"/></g>`}
+  for(let wy=y+40;wy<H-50;wy+=62)for(let wx=x+26;wx<x+w-40;wx+=50){const id=lit.length;lit.push(r());s+=`<rect class="win" data-i="${id}" x="${wx}" y="${wy}" width="26" height="34" rx="4" fill="#ffd98a"/>`}
+  x+=w+6+r()*14}
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${s}</svg>`}
+function lightWindows(root,p,seed){const r=rnd(seed);root.querySelectorAll('.win').forEach(w=>{const th=r();w.setAttribute('fill',th<p?'#ffe7a3':'#5a3a3a')})}
+function bldgArt(seed,c1,c2,c3){const r=rnd(seed);let win='';
+ for(let y=150;y<420;y+=56)for(let x=226;x<400;x+=48)win+=`<rect x="${x}" y="${y}" width="26" height="34" rx="4" fill="${r()>.3?'#ffe1a0':'#6b4646'}"/>`;
+ return `<svg viewBox="0 0 640 470" width="640" height="470" style="display:block"><defs><linearGradient id="g${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb689"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient></defs>
+ <rect width="640" height="470" fill="url(#g${seed})"/><circle cx="520" cy="110" r="62" fill="#fff3d6"/>
+ <rect x="20" y="230" width="160" height="240" fill="${c2}" opacity=".55"/><rect x="460" y="200" width="170" height="270" fill="${c3}" opacity=".55"/>
+ <rect x="200" y="120" width="230" height="350" fill="${c1}"/><rect x="190" y="112" width="250" height="16" fill="#0003"/>${win}
+ <rect x="292" y="410" width="46" height="60" fill="#3b2420"/><rect x="0" y="448" width="640" height="22" fill="#8a4b36"/>
+ <circle cx="120" cy="400" r="40" fill="#3f8a63"/><rect x="116" y="420" width="8" height="40" fill="#5a3a2a"/><circle cx="560" cy="408" r="34" fill="#3f8a63"/><rect x="556" y="424" width="8" height="34" fill="#5a3a2a"/></svg>`}
+
+/* ---------- SCENE 1: chat hook (0–3.2) ---------- */
+const s1=el('div','sc');st(s1,{background:'linear-gradient(180deg,#2a1f33,#3d2838)'});
+const s1sky=el('div','abs',skyline(7,1200,640,{pal:['#4a3550','#55395a','#3f2d47','#5b3d55']}),s1);st(s1sky,{left:'-60px',bottom:'0',opacity:.55});
+const s1h=el('div','abs h','POV: you found the perfect NYC apartment',s1);st(s1h,{left:'90px',right:'150px',top:'270px',fontSize:'78px'});const s1w=words(s1h);
+const b1=el('div','bub me','Hi! Is the 1 bedroom still available?',s1);st(b1,{top:'640px'});
+const b0=el('div','bub them dots','<i></i><i></i><i></i>',s1);st(b0,{top:'850px'});
+const b2=el('div','bub them','Yes!! Lots of interest though',s1);st(b2,{top:'850px'});
+const b3=el('div','bub them','Send a $500 deposit today to hold it. I\'m out of the country so I can\'t show it.',s1);st(b3,{top:'1020px'});
+const stamp=el('div','stamp','SCAM',s1);
+function sc1(t){
+ inWords(s1w,t,.05,.07);
+ const pop=(e,t0,fromRight)=>{const p=back(seg(t,t0,t0+.35));st(e,{opacity:cl(seg(t,t0,t0+.15)),transform:`scale(${.6+.4*p})`,transformOrigin:fromRight?'100% 100%':'0 100%'})};
+ pop(b1,.35,1);st(b0,{display:t>.85&&t<1.35?'flex':'none'});b0.querySelectorAll('i').forEach((d,i)=>st(d,{transform:`translateY(${Math.sin((t*9)-i*1.1)*7}px)`}));pop(b0,.85);
+ pop(b2,1.35);pop(b3,1.85);
+ const sp=seg(t,2.45,2.6);st(stamp,{opacity:sp>0?1:0,transform:`translate(-50%,-50%) rotate(-12deg) scale(${lerp(2.6,1,ease(sp))})`});
+ const sh=t>2.6&&t<2.95?(1-seg(t,2.6,2.95))*22:0;st(s1,{transform:`translate(${Math.sin(t*90)*sh}px,${Math.cos(t*77)*sh}px)`});
+ [b1,b2,b3].forEach(b=>b.style.filter=t>2.6?`grayscale(${seg(t,2.6,2.9)}) brightness(${1-.25*seg(t,2.6,2.9)})`:'');
+ st(s1sky,{transform:`translateY(${-t*12}px)`})}
+
+/* ---------- SCENE 2: broker fee (3.2–6.2) ---------- */
+const s2=el('div','sc');st(s2,{background:'linear-gradient(180deg,#2a1f33,#4a2a35)'});
+const s2a=el('div','abs h2','Or the broker who wants',s2);st(s2a,{left:'90px',right:'150px',top:'420px'});const s2aw=words(s2a);
+const s2n=el('div','abs',' ',s2);st(s2n,{left:'86px',top:'560px',font:'800 250px/1 Outfit',letterSpacing:'-8px',color:'#ff9b7d'});
+const s2line=el('div','abs','',s2);st(s2line,{left:'70px',top:'690px',height:'26px',background:'#fff',borderRadius:'13px',transformOrigin:'0 50%'});
+const s2b=el('div','abs k','15% OF A YEAR\'S RENT, JUST FOR THE KEYS',s2);st(s2b,{left:'90px',right:'120px',top:'860px',color:'#ffd0c2'});
+const s2c=el('div','abs h','Not on Hearth.',s2);st(s2c,{left:'90px',top:'1040px',fontSize:'120px',color:'#fff'});
+function sc2(t){const l=t-3.2;inWords(s2aw,l,.05,.07);
+ const n=Math.round(5400*eio(seg(l,.35,1.5))/10)*10;s2n.textContent=money(n);st(s2n,{opacity:seg(l,.3,.45),transform:`scale(${1+.04*Math.sin(seg(l,.35,1.5)*Math.PI)})`});
+ st(s2b,{opacity:ease(seg(l,1.0,1.4)),transform:`translateY(${(1-ease(seg(l,1.0,1.4)))*30}px)`});
+ const lp=eio(seg(l,1.8,2.15));st(s2line,{width:'900px',transform:`scaleX(${lp}) rotate(-4deg)`,opacity:lp>0?1:0});
+ st(s2n,{color:l>1.9?'#a8857c':'#ff9b7d'});
+ const cp=back(seg(l,2.1,2.5));st(s2c,{opacity:seg(l,2.1,2.25),transform:`scale(${.7+.3*cp})`,transformOrigin:'0 50%'})}
+
+/* ---------- SCENE 3: brand reveal (6.2–9.2) ---------- */
+const s3=el('div','sc');st(s3,{background:'linear-gradient(180deg,#f2694b 0%,#f58a57 55%,#f9b26b 100%)'});
+const sun=el('div','abs','',s3);st(sun,{width:'560px',height:'560px',borderRadius:'50%',background:'radial-gradient(circle,#ffe7b8 0%,#ffd08f 60%,#ffd08f00 72%)',left:'520px',top:'980px'});
+const s3back=el('div','abs',skyline(21,1300,900,{pal:['#e07b4a','#d9684a','#c8553d']}),s3);st(s3back,{left:'-80px',bottom:'0',opacity:.6});
+const s3front=el('div','abs',skyline(4,1250,760),s3);st(s3front,{left:'-40px',bottom:'0'});
+const logo=el('div','logo',`<svg width="190" height="190" viewBox="0 0 30 30"><path id="hs" d="M4 14 15 4l11 10v12H4z" fill="#fff"/><path id="hh" d="M15 25c-4-3-6.5-5-6.5-7.6a3.3 3.3 0 0 1 6.5-1 3.3 3.3 0 0 1 6.5 1C21.5 20 19 22 15 25z" fill="#f2694b"/></svg><span id="wm">${'Hearth'.split('').map(c=>`<span class="w">${c}</span>`).join('')}</span>`,s3);st(logo,{top:'430px'});
+const s3t=el('div','abs k','NYC APARTMENTS, STRAIGHT FROM THE BUILDING',s3);st(s3t,{left:'0',right:'0',top:'690px',textAlign:'center',fontSize:'38px',letterSpacing:'2px'});
+const wipe=el('div','abs','',S);st(wipe,{left:'-200px',width:'1480px',height:'2600px',background:'#f2694b',zIndex:50,display:'none'});
+function sc3(t){const l=t-6.2;
+ const rise=ease(seg(l,.15,1.1));st(s3front,{transform:`translateY(${(1-rise)*760}px)`});st(s3back,{transform:`translateY(${(1-ease(seg(l,.05,1.25)))*900 - l*8}px)`});
+ st(sun,{transform:`translateY(${(1-ease(seg(l,0,1.4)))*500 - l*14}px)`});
+ lightWindows(s3front,seg(l,.9,2.2)*.85,9);lightWindows(s3back,seg(l,1.1,2.4)*.7,3);
+ const lp=back(seg(l,.65,1.05));const ic=logo.querySelector('svg');st(ic,{transform:`scale(${lp}) rotate(${(1-lp)*-30}deg)`,opacity:seg(l,.65,.75)});
+ logo.querySelector('#hh').style.transform=`scale(${back(seg(l,.95,1.25))})`;logo.querySelector('#hh').style.transformOrigin='15px 19px';
+ logo.querySelectorAll('#wm .w').forEach((c,i)=>{const p=back(seg(l,.85+i*.06,1.2+i*.06));st(c,{opacity:seg(l,.85+i*.06,.95+i*.06),transform:`translateY(${(1-p)*90}px)`})});
+ st(s3t,{opacity:ease(seg(l,1.5,1.9)),transform:`translateY(${(1-ease(seg(l,1.5,1.9)))*30}px)`});
+ st(logo,{transform:`translateY(${-l*6}px)`})}
+
+/* ---------- SCENE 4: apartments (9.2–14.8) ---------- */
+const s4=el('div','sc');st(s4,{background:'linear-gradient(180deg,#f58a57,#f9b26b 60%,#ffd9a8)'});
+const s4sky=el('div','abs',skyline(4,1250,760),s4);st(s4sky,{left:'-40px',bottom:'0',opacity:.35});lightWindows(s4sky,.8,9);
+const s4h=el('div','abs h2','Homes posted by the building itself.',s4);st(s4h,{left:'90px',right:'150px',top:'270px'});const s4hw=words(s4h);
+const s4k=el('div','abs k','NO BROKERS. NO BROKER FEES.',s4);st(s4k,{left:'90px',top:'470px',color:'#7a2a18'});
+const CC=[['#7a5c9e','#c8553d','#e07b4a'],['#b8402a','#7a5c9e','#d9684a'],['#3f7f7a','#e07b4a','#7a5c9e'],['#c8553d','#3f7f7a','#e07b4a'],['#6a4c8c','#d9684a','#c8553d']];
+const cards=D.apts.slice(0,5).map((a,i)=>{const beds=i%3===2?2:1;const c=el('div','card',`<div class="art">${bldgArt(31+i*7,...CC[i])}<span class="ex">EXAMPLE LISTING</span></div><div class="b"><div class="pr">${money(a.rent[beds])}<small> /month</small></div><div class="m">${beds} bed · ${a.name}, ${a.boro}</div><div class="chips"><span class="chip c">$0 broker fee</span><span class="chip">${a.mid} min to Midtown</span></div></div>`,s4);st(c,{top:'640px'});return c});
+// cozy interior
+const room=el('div','sc',`<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="display:block">
+<defs><linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2694b"/><stop offset=".6" stop-color="#f9a865"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff1c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#f4dccb"/><rect y="1380" width="1080" height="540" fill="#c98b5e"/>
+${Array.from({length:9},(_,i)=>`<rect y="${1380+i*62}" width="1080" height="4" fill="#b27448"/>`).join('')}
+<rect x="170" y="560" width="740" height="680" rx="18" fill="#fff8f1"/><rect x="196" y="586" width="688" height="628" fill="url(#win)"/>
+<circle cx="700" cy="900" r="120" fill="#fff0c9"/>
+<g id="rsky">${skyline(12,688,420,{pal:['#b8402a','#7a5c9e','#c8553d','#d9684a']}).replace(/<\/?svg[^>]*>/g,'')}</g>
+<rect x="532" y="586" width="16" height="628" fill="#fff8f1"/><rect x="196" y="892" width="688" height="16" fill="#fff8f1"/>
+<rect x="150" y="1232" width="780" height="30" rx="10" fill="#e9cdb8"/>
+<ellipse cx="540" cy="1700" rx="420" ry="90" fill="#e8b27a"/><ellipse cx="540" cy="1700" rx="340" ry="62" fill="#f1c793"/>
+<rect x="190" y="1420" width="700" height="200" rx="60" fill="#e8714f"/><rect x="230" y="1340" width="620" height="170" rx="50" fill="#f2826a"/>
+<rect x="160" y="1400" width="110" height="250" rx="50" fill="#d9603f"/><rect x="810" y="1400" width="110" height="250" rx="50" fill="#d9603f"/>
+<rect x="290" y="1380" width="150" height="120" rx="34" fill="#ffd28c"/><rect x="640" y="1380" width="150" height="120" rx="34" fill="#7fc4b8"/>
+<rect x="210" y="1615" width="22" height="70" fill="#7a4a30"/><rect x="848" y="1615" width="22" height="70" fill="#7a4a30"/>
+<circle cx="80" cy="1150" r="220" fill="url(#glow)"/><rect x="76" y="1180" width="8" height="420" fill="#4a3330"/><path d="M20 1180h120l-26-110H46z" fill="#ffcf7a"/><ellipse cx="80" cy="1600" rx="60" ry="14" fill="#4a3330"/>
+<g transform="translate(960 1340)"><path d="M-55 160h110l-14 120h-82z" fill="#c8553d"/>
+<g fill="#3f8a63"><ellipse cx="0" cy="40" rx="30" ry="110" transform="rotate(-25)"/><ellipse cx="10" cy="40" rx="30" ry="120" transform="rotate(20)"/><ellipse cx="0" cy="60" rx="26" ry="100"/></g></g>
+</svg>`,s4);
+room.style.zIndex=20;
+const roomT=el('div','abs h','Your place.',room);st(roomT,{left:'90px',top:'270px',color:'#2b1a17'});
+const roomB=el('div','abs',`<span style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#0d6b68;color:#fff;font:800 52px Outfit">✓</span> $0 broker fee`,room);
+st(roomB,{left:'90px',top:'400px',display:'flex',alignItems:'center',gap:'22px',font:'800 64px Outfit',color:'#0d6b68'});
+function sc4(t){const l=t-9.2;inWords(s4hw,l,.1,.06);st(s4k,{opacity:ease(seg(l,.5,.9))});
+ // conveyor: card i centre moves from right to left
+ const pos=lerp(-0.4,3.0,eio(seg(l,.2,3.4)));// which card is centred
+ cards.forEach((c,i)=>{const d=i-pos;const x=540+d*560-320;const rot=d*-10;const sc=1-Math.min(Math.abs(d),1.5)*.12;
+  st(c,{left:x+'px',transform:`perspective(1600px) rotateY(${rot}deg) scale(${sc})`,zIndex:10-Math.round(Math.abs(d)*2),opacity:cl(1.6-Math.abs(d))})});
+ // Astoria card zooms into the room
+ const z=eio(seg(l,3.45,3.95));
+ st(room,{opacity:seg(l,3.6,3.9),transform:`scale(${lerp(.55,1,z)})`});
+ const tp=back(seg(l,4.0,4.4));st(roomT,{opacity:seg(l,4.0,4.15),transform:`translateY(${(1-tp)*50}px)`});
+ const bp=back(seg(l,4.35,4.75));st(roomB,{opacity:seg(l,4.35,4.5),transform:`scale(${.6+.4*bp})`,transformOrigin:'0 50%'});
+ const rs=room.querySelector('#rsky');rs.setAttribute('transform',`translate(196 ${794+(1-ease(seg(l,3.6,4.6)))*60})`);lightWindows(rs,.4+.5*seg(l,3.8,5),5)}
+
+/* ---------- SCENE 5: match map (14.8–20.5) ---------- */
+const s5=el('div','sc');st(s5,{background:'#cfe7e4'});
+const MS=19.5,MX=540,MY=1140;// map units → px
+const mapG=el('div','abs',`<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="display:block"><g id="mg">${Object.entries(MAPD).map(([k,d])=>`<path d="${d}" fill="#fff6ee" stroke="#e4c9b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`).join('')}</g></svg>`,s5);st(mapG,{left:0,top:0});
+const mg=mapG.querySelector('#mg');const paths=[...mg.querySelectorAll('path')];paths.forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.dataset.L=L});
+const s5h=el('div','abs h2','Tell us your budget and commute.',s5);st(s5h,{left:'90px',right:'150px',top:'270px',color:'#2b1a17'});const s5hw=words(s5h);
+const prefs=[['$','$3,000 · 1 bed'],['⏱','35 min to Midtown'],['♥','Great food']].map(([i,tx],k)=>{const e=el('div','pref',`<i>${i}</i>${tx}`,s5);st(e,{left:'90px',top:(470+k*0)+'px'});return e});
+const M=D.matches;const named=new Set(['astoria','chinatown','harlem','ewburg','bush']);
+const SIDE={astoria:'r',chinatown:'r',jh:'l',ewburg:'l'};
+const tags=M.filter(m=>named.has(m.id)).map(m=>{const e=el('div','tag '+(SIDE[m.id]||''),`${m.name} <b>${m.pct}%</b>`,s5);return{e,m}});
+const s5p=el('div','pane',`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:800 56px Outfit">Astoria, Queens</b><b style="font:800 52px Outfit;color:#0d6b68">${M[0].pct}%</b></div>
+<div style="font:700 36px/1.5 'Nunito Sans';color:#5e4a44;margin-top:10px">${M[0].why.slice(0,3).map(w=>'✓ '+w).join('<br>')}</div>`,s5);st(s5p,{top:'1260px'});
+const s5h2=el('div','abs h2','See where you fit.',s5);st(s5h2,{left:'90px',right:'150px',top:'270px',color:'#2b1a17'});const s5h2w=words(s5h2);
+function sc5(t){const l=t-14.8;
+ const hide=seg(l,2.9,3.2);inWords(s5hw,l,.05,.05);st(s5h,{opacity:1-hide});inWords(s5h2w,l,3.15,.06);
+ // camera: whole city → Astoria
+ const z=eio(seg(l,3.3,4.4));const ast=M[0];const z0=eio(seg(l,1.2,2.4));const cx=lerp(lerp(0,0.8,z0),ast.x,z),cy=lerp(lerp(0.5,-3.0,z0),ast.y+3,z),k=lerp(lerp(MS,50,z0),80,z);
+ mg.setAttribute('transform',`translate(${MX-cx*k} ${MY-cy*k}) scale(${k})`);
+ paths.forEach((p,i)=>{const d=seg(l,.0+i*.08,.9+i*.08);p.style.strokeDashoffset=p.dataset.L*(1-d);p.style.fillOpacity=seg(l,.5+i*.08,1.1+i*.08)});
+ prefs.forEach((e,i)=>{const p=back(seg(l,.6+i*.35,1.0+i*.35));const y=[470,470,470][i];const out=seg(l,2.9,3.2);
+  st(e,{opacity:seg(l,.6+i*.35,.7+i*.35)*(1-out),transform:`translateX(${[0,0,0][i]}px) scale(${.6+.4*p})`,top:(470+i*96)+'px',transformOrigin:'0 50%'})});
+ tags.forEach(({e,m},i)=>{const t0=2.0+i*.14;const p=back(seg(l,t0,t0+.35));const x=MX+(m.x-cx)*k,y=MY+(m.y-cy)*k;
+  const fade=i>0?1-seg(l,3.3,3.8):1;st(e,{left:x+'px',top:(y-6-(1-p)*40)+'px',opacity:seg(l,t0,t0+.1)*fade,transform:`translate(-50%,-100%) scale(${.3+.7*p})`,scale:String(.6+.4*p)});
+  e.classList.toggle('on',i===0&&l>3.9);e.style.zIndex=i===0?5:1});
+ const pp=ease(seg(l,4.3,4.8));st(s5p,{opacity:seg(l,4.3,4.5),transform:`translateY(${(1-pp)*120}px)`})}
+
+/* ---------- SCENE 6: real neighborhood page in a phone (20.5–25.0) ---------- */
+const s6=el('div','sc');st(s6,{background:'linear-gradient(180deg,#fff5ef,#fde3d6)',color:'#2b1a17'});
+const s6h=el('div','abs h2','Real rents, commutes and things to do.',s6);st(s6h,{left:'90px',right:'150px',top:'250px'});const s6hw=words(s6h);
+const s6k=el('div','abs k','ALL 144 NYC NEIGHBORHOODS',s6);st(s6k,{left:'90px',top:'440px',color:'#b8402a'});
+const ph=el('div','phone','<div class="screen"><div class="notch"></div><img id="pimg" src="astoria-page.png"><div style="position:absolute;left:0;right:0;top:0;height:86px;background:#fff;z-index:1;box-shadow:0 1px 0 #f1dcd1"></div></div>',s6);st(ph,{left:'240px',top:'540px'});
+const pimg=ph.querySelector('#pimg');
+function sc6(t){const l=t-20.5;inWords(s6hw,l,.05,.05);st(s6k,{opacity:ease(seg(l,.5,.9))});
+ const pp=ease(seg(l,.1,.7));st(ph,{transform:`translateY(${(1-pp)*900}px) rotate(${(1-pp)*6}deg)`});
+ // scroll: hero → rents → getting around → things to do
+ const sh=556/780;const stops=[0,1000,1820,2560];const segs=[[1.1,1.8],[2.3,3.0],[3.4,4.1]];
+ let y=stops[0];segs.forEach(([a,b],i)=>{y+=(stops[i+1]-stops[i])*eio(seg(l,a,b))});st(pimg,{transform:`translateY(${-y*sh}px)`})}
+
+/* ---------- SCENE 7: report a fake (25.0–27.6) ---------- */
+const s7=el('div','sc');st(s7,{background:'linear-gradient(180deg,#2a1f33,#3d2838)'});
+const s7h=el('div','abs h2','Spot a fake? Report it.',s7);st(s7h,{left:'90px',right:'150px',top:'270px'});const s7hw=words(s7h);
+const s7h2=el('div','abs h2','Fakes get removed in public.',s7);st(s7h2,{left:'90px',right:'150px',top:'270px',color:'#ffd0c2'});const s7h2w=words(s7h2);
+const fake=el('div','card',`<div class="art">${bldgArt(88,'#b8402a','#7a5c9e','#d9684a')}<span class="ex">EXAMPLE</span></div><div class="b"><div class="pr">$1,800<small> /month</small></div><div class="m">HUGE 2BR, all utilities, no fee!!</div><div class="chips"><span class="chip c" style="background:#ffe1dc;color:#c22a20">68% below recent rents</span></div>
+<div id="rep" style="margin-top:26px;display:inline-flex;align-items:center;gap:14px;border:4px solid #e4c9b9;border-radius:999px;padding:16px 34px;font:800 36px 'Nunito Sans';color:#2b1a17">⚑ Report this listing</div></div>`,s7);st(fake,{left:'220px',top:'500px'});
+const tap=el('div','tap','',s7);
+const rem=el('div','stamp','REMOVED',s7);st(rem,{top:'940px',fontSize:'130px',borderWidth:'12px'});
+const ledger=el('div','pane',`<div style="font:800 30px 'Nunito Sans';letter-spacing:2px;color:#7a625a">PUBLIC TRUST LEDGER</div><div style="font:800 40px/1.35 'Nunito Sans';margin-top:8px">Removed · Fake listing · Price far below recent rents</div>`,s7);st(ledger,{top:'1400px'});
+function sc7(t){const l=t-25;const sw=seg(l,1.1,1.3);inWords(s7hw,l,.05,.05);st(s7h,{opacity:1-sw});inWords(s7h2w,l,1.25,.05);
+ const cp=ease(seg(l,0,.4));st(fake,{transform:`translateY(${(1-cp)*200}px) rotate(${l>1.2?-3*seg(l,1.2,1.4):0}deg)`,opacity:cp});
+ const rep=fake.querySelector('#rep');const tp=seg(l,.6,1.0);st(tap,{left:'440px',top:'1345px',opacity:tp>0&&tp<1?1-tp:0,transform:`scale(${.4+tp*1.2})`});
+ rep.style.background=l>.7&&l<1.1?'#fde7df':'';
+ const rp=seg(l,1.05,1.2);st(rem,{opacity:rp>0?1:0,transform:`translate(-50%,-50%) rotate(-12deg) scale(${lerp(2.4,1,ease(rp))})`});
+ fake.style.filter=l>1.2?`grayscale(${seg(l,1.2,1.5)}) brightness(${1-.3*seg(l,1.2,1.5)})`:'';
+ const lp=ease(seg(l,1.6,2.0));st(ledger,{opacity:lp,transform:`translateY(${(1-lp)*80}px)`})}
+
+/* ---------- SCENE 8: end card (27.6–30) ---------- */
+const s8=el('div','sc');st(s8,{background:'linear-gradient(180deg,#f2694b 0%,#f58a57 55%,#f9b26b 100%)'});
+const sun8=el('div','abs','',s8);st(sun8,{width:'560px',height:'560px',borderRadius:'50%',background:'radial-gradient(circle,#ffe7b8 0%,#ffd08f 60%,#ffd08f00 72%)',left:'500px',top:'1040px'});
+const s8sky=el('div','abs',skyline(4,1250,760),s8);st(s8sky,{left:'-40px',bottom:'0'});lightWindows(s8sky,.85,9);
+const logo8=el('div','logo',`<svg width="150" height="150" viewBox="0 0 30 30"><path d="M4 14 15 4l11 10v12H4z" fill="#fff"/><path d="M15 25c-4-3-6.5-5-6.5-7.6a3.3 3.3 0 0 1 6.5-1 3.3 3.3 0 0 1 6.5 1C21.5 20 19 22 15 25z" fill="#f2694b"/></svg>Hearth`,s8);st(logo8,{top:'300px',fontSize:'150px'});
+const s8h=el('div','abs h','Find your place.<br>Skip the broker.',s8);st(s8h,{left:'0',right:'0',top:'520px',textAlign:'center',fontSize:'96px'});const s8hw=words(s8h);
+const cta=el('div','cta',`Link in bio <svg width="54" height="54" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" stroke="#c4472c" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,s8);st(cta,{top:'830px'});
+function sc8(t){const l=t-27.6;const lp=back(seg(l,.05,.45));st(logo8,{opacity:seg(l,.05,.15),transform:`scale(${.6+.4*lp})`});
+ inWords(s8hw,l,.35,.07);const cp=back(seg(l,.9,1.3));st(cta,{opacity:seg(l,.9,1.0),transform:`translateX(-50%) scale(${.6+.4*cp})`});
+ cta.querySelector('svg').style.transform=`translateY(${-Math.abs(Math.sin((l-1.3)*5))*10*(l>1.3)}px)`;
+ st(s8sky,{transform:`translateY(${(1-ease(seg(l,0,.8)))*200}px)`});st(sun8,{transform:`translateY(${-l*16}px)`})}
+
+/* ---------- timeline ---------- */
+const SC=[[s1,0,3.2,sc1],[s2,3.2,6.2,sc2],[s3,6.2,9.2,sc3],[s4,9.2,14.8,sc4],[s5,14.8,20.5,sc5],[s6,20.5,25,sc6],[s7,25,27.6,sc7],[s8,27.6,30.1,sc8]];
+window.frame=t=>{for(const [e,a,b,f] of SC){const on=t>=a-0.001&&t<b;e.style.display=on?'block':'none';if(on)f(t)}
+ // coral wipe into the brand reveal and the end card
+ const w1=seg(t,5.85,6.2),w2=seg(t,6.2,6.6),w3=seg(t,27.3,27.6),w4=seg(t,27.6,27.95);
+ if(t>5.85&&t<6.6){wipe.style.display='block';const y=t<6.2?lerp(1920,-340,eio(w1)):lerp(-340,-2600,eio(w2));st(wipe,{top:y+'px',transform:'skewY(-8deg)'})}
+ else if(t>27.3&&t<27.95){wipe.style.display='block';const y=t<27.6?lerp(1920,-340,eio(w3)):lerp(-340,-2600,eio(w4));st(wipe,{top:y+'px',transform:'skewY(-8deg)'})}
+ else wipe.style.display='none';
+ // quick white flash between some scenes
+};
+frame(0);
+window.coverMode=()=>{SC.forEach(([e])=>e.style.display='none');wipe.style.display='none';
+ const c=el('div','sc');st(c,{background:'linear-gradient(180deg,#2a1f33,#4a2a35 55%,#f2694b 100%)'});
+ const sky=el('div','abs',skyline(4,1250,700),c);st(sky,{left:'-40px',bottom:'0'});lightWindows(sky,.8,9);
+ const t1=el('div','abs h','NYC renters:',c);st(t1,{left:'90px',right:'90px',top:'330px',fontSize:'86px',color:'#ffd0c2'});
+ const t2=el('div','abs h','Stop getting scammed by fake listings.',c);st(t2,{left:'90px',right:'110px',top:'440px',fontSize:'124px',lineHeight:'1.0'});
+ const sm=el('div','stamp','SCAM',c);st(sm,{top:'1060px',left:'540px',transform:'translate(-50%,-50%) rotate(-10deg)',fontSize:'170px'});
+ const lg=el('div','logo',`<svg width="96" height="96" viewBox="0 0 30 30"><path d="M4 14 15 4l11 10v12H4z" fill="#fff"/><path d="M15 25c-4-3-6.5-5-6.5-7.6a3.3 3.3 0 0 1 6.5-1 3.3 3.3 0 0 1 6.5 1C21.5 20 19 22 15 25z" fill="#f2694b"/></svg>Hearth`,c);st(lg,{top:'1290px',fontSize:'96px',gap:'20px'});
+};
+</script></body></html>
